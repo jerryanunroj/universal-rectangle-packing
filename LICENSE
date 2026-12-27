@@ -1,0 +1,51 @@
+The Minimum Area of a Universal Rectangular Container
+
+Copyright (c) 2026 Jerry Anunrojwong. All rights reserved except as
+expressly permitted below.
+
+These terms apply only to material in this repository for which Jerry
+Anunrojwong holds copyright.
+
+Paper
+
+You may download, read, print and compile a copy of the paper for your
+own private, noncommercial study or verification. This permission covers
+the text, figures, LaTeX source, bibliography and PDF.
+
+Lean formalization and verification tools
+
+You may download, inspect, build and run the Lean files, scripts, proof
+export and accompanying documentation locally for your own private,
+noncommercial study or verification. You may make the local copies
+needed to perform those steps, including the temporary copies made
+by the supplied tests.
+
+Other uses
+
+These permissions do not include redistribution, republication,
+commercial use, sublicensing or the creation of adaptations beyond
+the steps permitted above. For other uses requiring permission,
+contact Jerry Anunrojwong at jerry.anunrojwong@yale.edu.
+
+Nothing here restricts rights available under applicable law, including
+fair use, or permissions granted separately, including under GitHub's
+Terms of Service. No exclusive rights are claimed in mathematical facts,
+ideas or methods.
+
+Third-party materials
+
+Third-party materials retain their own terms.
+
+* informs3.cls is the INFORMS document class. The related Management
+  Science author template by Mirko Janc (INFORMS) is listed on Overleaf
+  under CC BY 4.0. See the template listing and the notice in the class
+  file for details.
+  https://www.overleaf.com/latex/templates/template-for-management-science-journal/bjpqpdqhbshy
+  https://creativecommons.org/licenses/by/4.0/
+
+* informs2014.bst carries a copyright notice for Patrick W. Daly and
+  specifies the LaTeX Project Public License, version 1 or later.
+
+* For Lean, Mathlib and other upstream material in the proof export,
+  see verification/lean/exports/NOTICE.txt and the accompanying
+  verification/lean/exports/licenses/ directory.

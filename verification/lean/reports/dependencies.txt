@@ -1,0 +1,19 @@
+Universal.Paper.original has 759 project dependencies including itself
+  includes [Universal.Request.Original, Universal.Article.finite, Universal.Request.shift_eq]
+  excludes [Universal.Alg, Universal.RAM]
+Universal.Paper.rigid_minimum has 764 project dependencies including itself
+  includes [Universal.Request.rigid_iff, Universal.Request.centered_image, Universal.Article.finite_necessary]
+  excludes [Universal.Alg, Universal.RAM]
+Universal.Paper.theorem1 has 749 project dependencies including itself
+  includes [Universal.finite_packing, Universal.orthogonal_packing, Universal.triple_width, Universal.Tests.placement, Universal.column_price, Universal.semicircle, Universal.arc_constants]
+  excludes [Universal.Alg, Universal.RAM]
+Universal.Paper.proposition2 has 3273 project dependencies including itself
+  includes [Universal.RAM.program, Universal.Alg.construct, Universal.Alg.afterShort, Universal.Alg.afterLong, Universal.Alg.two, Universal.RAM.Has.twoPiece, Universal.column_price, Universal.semicircle, Universal.arc_constants]
+  excludes [Universal.Bad, Universal.finite_packing, Universal.orthogonal_packing, Universal.main]
+Universal.Article.by_program has 3303 project dependencies including itself
+  includes [Universal.Article.proposition_two, Universal.Article.diagonal, Universal.Article.right_angles_iff]
+  excludes [Universal.Bad, Universal.finite_packing, Universal.orthogonal_packing, Universal.main]
+Universal.Paper.proposition1 has 116 project dependencies including itself
+  includes [Universal.triple_width, Universal.Pose.common_chord]
+  excludes [Universal.finite_packing, Universal.orthogonal_packing, Universal.Alg, Universal.RAM]
+The fourteen numbered lemmas avoid Bad and the main existence theorems.

@@ -1,0 +1,24 @@
+# Paper and local TeX builds
+/.build/
+/build/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+
+# Dependencies, caches and temporary proof exports
+/verification/lean/.lake/
+*.olean
+*.ilean
+*.ndjson
+__pycache__/
+*.py[cod]
+
+# Local working files and distribution archives
+.work/
+.DS_Store
+*.zip

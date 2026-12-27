@@ -1,0 +1,72 @@
+Verification record for The Minimum Area of a Universal Rectangular Container
+Run on macOS arm64, 27 December 2026
+
+Inputs
+  Lean 4.37.0-rc1, commit 0b77e12952ad39077d80d8bd6b66d601f225c321
+  Mathlib 9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52
+  Python 3.14.7 for the export tools
+  Paper source SHA-256
+  b6a6ec04fd2b811d377ac6cac7b85e58f4a1451ad47d75a7104159452c6d6af0
+  Paper PDF SHA-256
+  b2ab65401d30bbb42b86401cd5ecea3d7d6d63d49bfb32dc9edb0bd4ff673928
+
+Paper
+  ./rebuild.sh compiled the 33-page article. The text extracted with
+  pdftotext -layout matched the distributed PDF, including the Lean link.
+
+Source checks
+  A separate build directory used the pinned dependencies and their
+  cached libraries. No project object files were copied into it.
+  lake build Universal rebuilt all 155 proof modules successfully.
+  All nine dependency revisions and tracked files matched the audit.
+  All proof modules were reachable. There were 22 direct Mathlib imports.
+  Audit.lean and Dependencies.lean passed. Their outputs are in this directory.
+  Roots.lean checked 5,599 project declarations in 154 nonempty modules.
+  The remaining module is the import-only root Universal.
+  The only logical axioms were propext, Classical.choice and Quot.sound.
+  leanchecker --verbose Universal Paper Lemmas replayed all 155 modules.
+  leanchecker --verbose --fresh Universal accepted the full import closure
+  from a fresh kernel environment. ./kernel-check.sh --fresh passed.
+  The proof terms show that the geometric and algorithmic proofs both
+  use the theorem arc_constants.
+
+Export checks
+  COMPARE_BUNDLE=1 ./check-exports.sh passed on the separate build.
+  The fresh export matched the decompressed bundle byte for byte.
+  Lean export format 3.1.0, 281,711,842 bytes before compression.
+  All 2,925 selected roots were present, including 1,745 theorem declarations.
+  The inventory included 42,486 declaration records and the three axioms above.
+  Uncompressed SHA-256
+  96ccb37c6945aa2b54089dd03b9a0aad00b9faadcfd5b8244dd02b9e0036cfe7
+  Compressed SHA-256
+  9a96cc6534ae97de4a5fa0c83cf04f9eb5f3d8961b5d03da372a0b291d71dc7f
+
+  The following commands all exited successfully on the fresh export.
+    nanoda_bin                     42,486 declarations with no errors
+    leanchecker --from-export      accepted
+    leanchecker-paranoid           accepted
+    lean4lean --import             40,287 declarations checked
+    con-leche                      40,290 declarations accepted
+    con-ron                        40,290 declarations accepted
+  Counting conventions differ. Each command read the same uncompressed file.
+
+  The archive replay used a clean extraction with no .lake directory.
+  ./check-exports.sh --bundled passed all six checks there, with LEAN_PATH
+  unset. It read the distributed root list and compressed proof.
+  In test_export.py the original passed. The inventory rejected a root list
+  omitting Theorem 1. A copy that used the statement of Theorem 1 in place
+  of its proof still passed the inventory but con-leche rejected the term
+  with a type mismatch at Universal.Paper.theorem1.
+
+  After the documentation comments in Paper.lean and Universal/Edge.lean
+  changed, a clean build reproduced the same export byte for byte.
+  All six checkers accepted it again.
+
+Scope
+  The formal interface is printed in statements.txt. The proof covers
+  containment and disjoint interiors, arbitrary rotations in the lower
+  bound, countable families in the upper bound, and the specified exact
+  real machine for the constructive time and space bounds. See ../MANUSCRIPT.md
+  for the correspondence to the text and the cost model. This record
+  concerns proof terms and the given definitions. It does not certify
+  floating-point computation, bit complexity or the prose of the article.

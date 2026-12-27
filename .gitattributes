@@ -1,0 +1,4 @@
+# Preserve the bytes covered by SHA256SUMS on every platform.
+* -text
+*.pdf binary
+*.xz binary

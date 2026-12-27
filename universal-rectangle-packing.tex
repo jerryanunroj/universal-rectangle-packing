@@ -1,0 +1,2339 @@
+\documentclass[mnsc,nonblindrev]{informs3}
+
+\OneAndAHalfSpacedXI
+
+\let\proof\relax
+\let\endproof\relax
+\let\theoremstyle\relax
+\usepackage[utf8]{inputenc}
+
+% Use the native six-point Computer Modern script fonts in ten-point notes.
+\DeclareMathSizes{10}{10}{6}{5}
+\DeclareFontShape{OT1}{cmr}{bx}{sc}{<->ssub * cmr/bx/n}{}
+\ifdefined\pdfgentounicode
+  \input glyphtounicode
+  \pdfgentounicode=1
+\fi
+\usepackage{amssymb,amsmath,amsthm,amsbsy}
+
+\makeatletter
+\gdef\th@TH{%
+  \def\theorem@headerfont{\normalfont\TheoremHeaderFont}%
+  \thm@preskip=6pt plus 3pt minus 2pt\relax
+  \thm@postskip=6pt plus 3pt minus 2pt\relax
+  \if@MOOR\labelsep1em\else\labelsep0.5em\fi
+  \def\@begintheorem##1##2[##3]{\normalfont\TheoremTextFont
+    \def\@tempa{##3}%
+    \item[\if@OPRE\else\hspace*{1em}\fi\hskip\labelsep
+      \theorem@headerfont ##1\ ##2%
+      \ifx\@tempa\@empty .\else\ {\bfseries(##3)}.\fi]}%
+}
+\gdef\th@EX{%
+  \def\theorem@headerfont{\normalfont\ExampleHeaderFont}%
+  \thm@preskip=6pt plus 3pt minus 2pt\relax
+  \thm@postskip=6pt plus 3pt minus 2pt\relax
+  \if@MOOR\labelsep1em\else\labelsep0.5em\fi
+  \def\@begintheorem##1##2[##3]{\normalfont\ExampleTextFont
+    \def\@tempa{##3}%
+    \item[\if@OPRE\else\hspace*{1em}\fi\hskip\labelsep
+      \theorem@headerfont ##1\ ##2%
+      \ifx\@tempa\@empty .\else\ {(##3)}.\fi]}%
+}
+\makeatother
+
+\usepackage{mathtools}
+\usepackage{natbib}
+\bibpunct[, ]{(}{)}{,}{a}{}{,}%
+\def\bibfont{\small}%
+\def\bibsep{\smallskipamount}%
+\def\bibhang{24pt}%
+\def\newblock{\ }%
+\def\BIBand{and}%
+
+\EquationsNumberedThrough
+\MANUSCRIPTNO{}
+
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{needspace}
+\usepackage{etoolbox}
+\usepackage{hyperref}
+\usepackage{bookmark}
+% Let figure links show the drawing as well as the caption.
+\usepackage[figure]{hypcap}
+\usepackage[nameinlink,capitalise,noabbrev]{cleveref}
+
+\usetikzlibrary{arrows.meta,positioning,calc,patterns,decorations.pathreplacing}
+\definecolor{navy}{RGB}{26,71,131}
+\definecolor{rust}{RGB}{166,64,22}
+\definecolor{teal}{RGB}{0,105,94}
+
+\hypersetup{
+  bookmarksnumbered=true,
+  colorlinks=true,
+  linkcolor={red!50!black},
+  citecolor={blue!50!black},
+  urlcolor={blue!50!black},
+  pdftitle={The Minimum Area of a Universal Rectangular Container},
+  pdfauthor={Jerry Anunrojwong},
+  pdfsubject={Universal rectangle packing with independent quarter turns},
+  pdfkeywords={rectangle packing, universal container, discrete geometry, shelf packing}
+}
+\urlstyle{same}
+
+\allowdisplaybreaks[1]
+
+\theoremstyle{TH}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{EX}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+
+% informs3 leaves little room for floats at this spacing.
+\renewcommand{\topfraction}{.88}
+\renewcommand{\bottomfraction}{.6}
+\renewcommand{\floatpagefraction}{.78}
+\renewcommand{\textfraction}{.1}
+
+% Heading and code spacing within the article.
+\newcommand{\proofhead}[1]{\par\addvspace{2pt}\noindent\textit{#1}\enspace\ignorespaces}
+\BeforeBeginEnvironment{verbatim}{\par\smallskip\begingroup\SingleSpacedXI\small}
+\AfterEndEnvironment{verbatim}{\endgroup\par\smallskip}
+% Figures, cross-references and notation.
+\colorlet{ink}{navy!75!black}
+\colorlet{lake}{teal}
+\colorlet{steel}{black!70}
+\colorlet{sky}{navy!10}
+\colorlet{mint}{teal!16}
+\colorlet{ochre}{rust}
+\colorlet{saffron}{rust!10!white}
+\newcommand{\fignote}[1]{\par\smallskip\begin{minipage}{\textwidth}\footnotesize
+  \emph{Note.} #1\end{minipage}}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\crefname{lemma}{lemma}{lemmas}
+\Crefname{lemma}{Lemma}{Lemmas}
+\crefname{proposition}{proposition}{propositions}
+\Crefname{proposition}{Proposition}{Propositions}
+\emergencystretch=1em
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\newcommand{\gapbox}[4]{%
+  \fill[saffron] (#1,#2) rectangle ++(#3,#4);
+  \draw[ochre,pattern=north east lines,pattern color=ochre!46,line width=.5pt]
+      (#1,#2) rectangle ++(#3,#4);}
+\newcommand{\outline}[2]{\draw[ink,line width=.83pt] (0,0) rectangle (#1,#2);}
+\newcommand{\dimx}[4]{\draw[steel,|-|,thin] (#1,#3)--(#2,#3)
+   node[fill=white,midway,inner sep=1.7pt,text=ink] {#4};}
+\newcommand{\dimy}[4]{\draw[steel,|-|,thin] (#3,#1)--(#3,#2)
+   node[fill=white,midway,inner sep=1.7pt,text=ink,rotate=90] {#4};}
+% The two colors distinguish the two families in each construction.
+\newcommand{\rowpiece}[5]{%
+  \draw[ink,fill=sky,line width=.58pt] (#1,#2) rectangle ++(#3,#4)
+    node[midway,text=ink,inner sep=.8pt]{#5};}
+\newcommand{\tailpiece}[5]{%
+  \draw[lake,fill=mint,line width=.58pt] (#1,#2) rectangle ++(#3,#4)
+    node[midway,text=lake,inner sep=.8pt]{#5};}
+\newcommand{\accentpiece}[5]{%
+  \draw[ochre,fill=saffron,line width=.58pt] (#1,#2) rectangle ++(#3,#4)
+    node[midway,text=ochre,inner sep=.8pt]{#5};}
+\newcommand{\panel}[3]{\node[anchor=south,text=ink] at (#1,#2) {#3};}
+\newcommand{\Wplot}{1.4142135624}
+\newcommand{\Hplot}{1.1547005384}
+
+\begin{document}
+\RUNAUTHOR{Anunrojwong}
+\RUNTITLE{The Minimum Area of a Universal Rectangular Container}
+
+\TITLE{The Minimum Area of a\\Universal Rectangular Container}
+
+\ARTICLEAUTHORS{%
+\AUTHOR{Jerry Anunrojwong}
+\AFF{Yale School of Management, \EMAIL{jerry.anunrojwong@yale.edu}}
+}
+
+\ABSTRACT{%
+How large a rectangle is needed to accommodate every family of
+rectangles of total area one with no side longer than one? We prove
+that the minimum area is \(\sqrt{8/3}\approx1.633\), resolving a
+conjecture of Januszewski (2002). The unique optimal dimensions are
+\(\sqrt2\) and \(2/\sqrt3\). Quarter turns suffice to attain the bound,
+and allowing arbitrary rotations cannot improve it. Thus accommodating
+rectangles requires no more area than accommodating squares.
+Below area \(\sqrt3\), it suffices to test three families of total
+area one, consisting of one, two and three equal squares.
+The proof is entirely analytical and covers infinite families.
+We stand the longest pieces side by side and try to pack the others
+above them in rows. In the main case, when a row fails we turn many
+of the standing pieces and build two stacks from opposite corners.
+A horizontal line through the standing pieces becomes a vertical
+line through the lower stack. The widths that forced the row to fail
+then bound how far the stacks must slide apart to clear each other.
+For \(n\) pieces the construction takes \(O(n\log\log n)\)
+arithmetic operations and comparisons, or linear time with the
+floor operation.}
+
+\KEYWORDS{rectangle packing, universal containers, discrete geometry, shelf packing
+\endgraf\vskip5pt\noindent\textit{Lean formalization:}\enskip
+\url{https://github.com/jerryanunroj/universal-rectangle-packing}}
+\maketitle
+% --------------------------------------------------------------------------
+\section{Introduction}\label{sec:intro}
+Suppose we must choose a rectangular container before seeing the
+pieces. We know only that the pieces are rectangles of total area
+one and that no side is longer than one. How much area could we
+save if we knew that all the pieces were squares?
+
+For squares, \citet{Kleitman1975} announced that the least area
+is \(\sqrt{8/3}\). Two examples suggest the dimensions of the
+optimal rectangle. Two equal squares side by side use its full
+width \(\sqrt2\). Three equal squares in two rows use its full
+height \(2/\sqrt3\).
+
+Even if the squares may tilt, every rectangle of smaller area
+fails on at least one of the three families, the unit square, the
+pair or the triple. \citet[Section~3, p.~159]{Januszewski2002}
+conjectured that \(\sqrt{8/3}\) suffices for rectangles as well.
+We prove his conjecture. Knowing that the pieces are squares saves
+no area at all.
+
+Call a finite or countably infinite family of rectangles
+\emph{admissible} if its total area is at most one and all side
+lengths lie in \((0,1]\). A rectangle is \emph{universal} if it holds
+every admissible family. Pieces may turn independently and touch
+along their boundaries, but their interiors must be disjoint.
+In an \emph{orthogonal} packing their sides must be parallel to
+those of the container.
+
+\begin{theorem}\label{thm:main}
+Every universal rectangular container has area at least
+\[
+                       C=\sqrt{8/3}\approx1.632993 ,
+\]
+even if the pieces may rotate through arbitrary angles. Equality
+is attained only by the rectangle with sides \(W=\sqrt2\) and
+\(H=2/\sqrt3\), up to interchange. Every admissible family has
+an orthogonal packing in this rectangle.
+\end{theorem}
+
+We need the side bound since a rectangle of area one can be
+arbitrarily long. We can require total area exactly one by making
+up any deficit with one square.
+
+\subsection{Three Tests for a Container}
+The pair and the triple make different demands on the container.
+Each family separately fits in area one. What costs area is having
+to use the \emph{same} rectangle for both. There is a third demand.
+The unit square requires the shorter side to be at least one.
+
+Let \(\mathcal S_j\) consist of \(j\) squares of side \(1/\sqrt j\).
+For a range of areas these three tests suffice.
+
+\begin{theorem}[Three tests]\label{thm:tests}
+Let \(D\ge d>0\) and \(Dd<\sqrt3\). The following are equivalent.
+\begin{enumerate}
+\item Each of \(\mathcal S_1,\mathcal S_2,\mathcal S_3\) fits separately
+in a \(D\)-by-\(d\) rectangle, with arbitrary rotations allowed.
+\item \(D\ge W\) and \(d\ge H\).
+\item The rectangle is universal even for orthogonal packings.
+\end{enumerate}
+\end{theorem}
+
+Thus every universal rectangle of area less than \(\sqrt3\)
+contains the optimal one. Even allowing \(6\%\) more area buys no
+decrease in either side, since \(\sqrt3/C=3/(2\sqrt2)>1.06\).
+The tests cease to force these dimensions at area \(\sqrt3\).
+A \(1\)-by-\(\sqrt3\) rectangle passes all three with the triple
+in one row, yet \(1<H\). Each test is needed. The rectangles
+\[
+          \frac{1}{\sqrt2}\times\sqrt3,\qquad H\times H,\qquad
+          1\times W
+\]
+fail just the first, second and third test, respectively.
+
+For orthogonal packings the tests easily give the dimensions.
+If \(D<W\), the pair cannot be separated along either axis.
+If \(d<H\), the triple needs one row, so \(D\ge\sqrt3\) and
+\(Dd\ge\sqrt3\) since \(d\ge1\). Tilted squares take a little
+more work (\Cref{sec:lower}). The hard part is to go from the
+dimensions to a packing. We need only do so for the pair \(W,H\).
+
+\subsection{Why Turn a Row?}\label{sec:motivation}
+Order the pieces by their longer sides and stand as many as possible,
+in order, along the bottom of the box, tallest first. Try to fit
+the others in horizontal rows starting at the top right. The shortest
+piece standing at the bottom is at least as tall as any piece at
+the top is wide.
+
+Even three pieces can defeat this rule on both choices of base.
+To use integer lengths, multiply all dimensions by 12. Consider
+\[
+                  7\times10,\qquad 3\times8,\qquad 7\times7 .
+\]
+Their total area is \(143<12^2\). Stand the first two side by side.
+With the longer side of the box as base, the square cannot go above
+either one, and the three widths add to \(17>12W\). On the shorter
+base the square can go above the second piece but must lie beside
+the first. They need \(14>12H\). Yet turning the second piece and
+putting the square above it packs all three in just \(15\) by \(10\)
+(\Cref{fig:three}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.245cm,y=.245cm,font=\small]
+\begin{scope}
+  \rowpiece{0}{0}{7}{10}{\(7\times10\)}
+  \rowpiece{7}{0}{3}{8}{}
+  \node[rotate=90,text=ink] at (8.5,4) {\(3\times8\)};
+  \draw[rust,thick,dashed] (9.97056,6.8564) rectangle ++(7,7)
+          node[midway,text=rust]{\(7\times7\)};
+  \draw[ochre,thick] (10,6.8564)--(10,8);
+  \draw[ochre,line width=.7pt] (9.98528,7.43) circle[radius=1.01];
+  \outline{16.97056}{13.8564}
+  \dimx{0}{16.97056}{-1.3}{\(12W<17\)}
+  \panel{8.485}{17.5}{Longer base}
+\end{scope}
+\begin{scope}[shift={(21.4,0)}]
+  \rowpiece{0}{0}{7}{10}{\(7\times10\)}
+  \rowpiece{7}{0}{3}{8}{}
+  \node[rotate=90,text=ink] at (8.5,4) {\(3\times8\)};
+  \draw[rust,thick,dashed] (6.8564,9.97056) rectangle ++(7,7)
+          node[midway,text=rust]{\(7\times7\)};
+  \draw[ochre,thick] (6.8564,10)--(7,10);
+  \draw[ochre,line width=.7pt] (6.9282,9.98528) circle[radius=1.01];
+  \outline{13.8564}{16.97056}
+  \dimx{0}{13.8564}{-1.3}{\(12H<14\)}
+  \panel{6.928}{17.5}{Shorter base}
+\end{scope}
+\begin{scope}[shift={(39.7,0)}]
+  \rowpiece{0}{0}{7}{10}{\(7\times10\)}
+  \tailpiece{7}{0}{8}{3}{\(8\times3\)}
+  \tailpiece{7}{3}{7}{7}{\(7\times7\)}
+  \outline{16.97056}{13.8564}
+  \dimx{0}{15}{-1.3}{\(15\)}
+  \dimy{0}{10}{18.2}{\(10\)}
+  \panel{8.485}{17.5}{After a turn}
+\end{scope}
+\end{tikzpicture}
+\caption{Two Near Misses and a Packing of the Same Three Pieces}
+\label{fig:three}
+\fignote{The circles mark where the dashed square overlaps a
+standing piece. On the longer base the
+square needs another \(17-12W\approx0.0294\) units of width. On the
+shorter base it misses clearing the top of the tallest piece by the
+same amount in height.}
+\end{figure}
+
+What did we learn from the failure on the shorter base? Pieces
+taller than \(12W-7\) block more than \(12H-7\) units of width.
+Leave these pieces standing and turn the rest. Every unit of width
+we leave standing saves a unit of \emph{height} in the stack of
+turned pieces. In the example we save seven units, just enough
+to put the square on top of the turned piece in a height of ten.
+
+\subsection{Outline of the Proof}
+Each new row, or \emph{shelf}, starts because some pieces were too wide
+to share the previous one. We count their area together with that of
+the standing pieces that blocked them. A failure then tells us how
+much area we have to put in the gap at the foot of the standing row
+to make the shelves work. We can choose the base so that this amount
+is at most \((W-H)^2/2\), about \(3.37\%\) of the unit area
+(\Cref{sec:row}).
+
+There is a cost to turning a row. A tall piece may be too long to fit
+across the space left for it. We keep such pieces standing, one by one,
+until the rest can be turned. Each piece kept upright covers part of
+a right triangle. The area bound limits how much of this triangle
+can be covered and hence how far we have to go (\Cref{sec:turn}).
+
+\paragraph{When the row fits on either base.}
+We try the shorter base. After setting aside the first piece that
+overflowed the standing row and all the pieces small enough to fit
+in the gap, how many can be left? If there are at least three, two
+shelf tests that differ in the orientation of just one piece cannot
+both fail. With at most two left, we can make room for them along the
+right edge, sometimes by keeping a few of the longest pieces standing
+as in \Cref{fig:three}. This is the argument of \Cref{sec:short}.
+
+\paragraph{When the row needs the longer base.}
+Here we turn most of the standing row into a stack rising from the
+bottom left. A second stack descends from the top right. If the
+stacks interfere, how much wider must we make their column?
+Mark the vertical lines on which their combined height reaches the
+height of the box. A collision after a slide would have marked a
+whole interval before it. We can bound the total width of the marks
+using the failed shelves, since a horizontal line through the standing
+row becomes a vertical line through the stack. The triangle left
+uncovered by the pieces kept upright gives enough room for the slide.
+It also leaves two gaps for the small pieces
+(\Cref{sec:long}). This comparison is the main step of the proof.
+
+\paragraph{What needs sorting?}
+Sorting by long side gives the standing row, and sorting by short
+side gives the shelves. To fill the gap it suffices to compare
+each area with the target and half the target. In \Cref{sec:algorithm} we find
+where to turn the row without sorting it. We also show when it is safe to round up shelf heights.
+Some care is needed, since rounding up the sides of the two equal
+squares would make a packing impossible.
+
+\paragraph{Formal verification.}
+We formalized the proof in Lean~4 \citep{Lean} with Mathlib
+\citep{Mathlib}. The formalization covers both theorems, including
+arbitrary rotations in the lower bound and countably infinite
+families in the construction. It also verifies the algorithm and
+its time and space bounds in the real arithmetic model of
+\Cref{sec:algorithm}. In the accompanying folder
+\code{verification/lean}, see \code{Paper.lean} for the main
+results and \code{Lemmas.lean} for the individual steps.
+
+\subsection{Related Work}
+In \citeauthor{Moser}'s \citeyearpar{Moser} square packing problem
+we see the squares before choosing the shape of the rectangle.
+A companion paper gives the sharp ratio of enclosing area to total
+area in that problem, \((2+\sqrt3)/3\approx1.244\) \citep{MoserPaper}.
+Here the shape is fixed in advance, and the ratio is already
+\(C\approx1.633\) for squares. \citet{Kleitman1975} gave an outline
+of the proof \citep[see also][Section~3]{Hougardy}.
+\citet{Zernisch} gave a constructive proof, including the infinite
+case and an \(O(n\log n)\) algorithm for \(n\) squares. Our proof
+includes the square case and uses no earlier packing guarantee.
+
+For rectangles, \citet{Januszewski2000} proved that side lengths at
+most one and total area at most \(1/2\) suffice for packing in a unit
+square. \citet{Yuan} extended this to an \(a\)-by-\(b\) rectangle,
+\(a\le b\), with side lengths at most \(a\) and total area at most
+\(ab/2\). In our box this allows sides up to \(H\) and guarantees
+a packing for total area up to \(C/2\approx0.8165\).
+With the side bound of one, \citet[Section~3]{Januszewski2002}
+gave the area-two guarantee for every box of dimensions \(a\)
+and \(2/a\), \(1\le a\le2\), and pointed to the pair and triple
+of squares in his conjecture. He also asked about convex containers
+of arbitrary shape. We consider only rectangular containers.
+
+Januszewski's conjecture allows arbitrary rigid motions. It matters
+that the pieces can turn. For example, suppose a \(1\)-by-\(1/2\)
+piece must lie horizontally and a \(1/2\)-by-\(1\) piece vertically.
+Their total area is one, yet they need either width or height at least
+\(3/2\). When each piece has a prescribed axis-parallel orientation,
+the least universal area is two \citep[Theorem~1]{Januszewski2002}.
+% --------------------------------------------------------------------------
+\section{What One, Two and Three Squares Force}\label{sec:lower}
+Can we fit two squares side by side in less than twice their side
+length by tilting them? What about three? We will see that a tilt can
+help only a square in the middle. Near a wall, the space saved by
+tilting is lost between the square and the wall.
+
+Suppose a strip of height \(d\) holds squares of side \(s\), where
+\(s\le d<2s\). Each square projects onto a vertical interval of
+length at least \(s\). Thus every horizontal line in the band
+\[
+                          d-s\le y\le s
+\]
+meets every square. We can choose \emph{which} line to use after
+seeing the squares.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=2.44cm,y=2.44cm,font=\small,>=Latex]
+\begin{scope}
+ \panel{.814}{2.046}{A square crossing the band}
+ \draw[ink] (-.08,0)--(1.854,0) (-.08,1.96)--(1.854,1.96);
+ \draw[ink,fill=sky,line width=.58pt] (.5,0)--(1.3660254,.5)
+       --(.8660254,1.3660254)--(0,.8660254)--cycle;
+ \draw[lake,fill=mint,line width=.62pt] (.3660254,.3660254) rectangle (1,1);
+ \draw[ochre,fill=saffron,line width=.58pt]
+       (.16277,.96)--(.8660254,1.3660254)--(1.10044,.96)--cycle;
+ \fill[teal,opacity=.14] (-.08,.96) rectangle (1.854,1);
+ \draw[lake,densely dashed] (-.08,1)--(1.854,1);
+ \draw[steel,dashed] (-.08,.96)--(1.854,.96);
+ \draw[ochre,very thick] (.16277,.96)--(1.10044,.96)
+       node[midway,below,text=ochre]{\(l\)};
+ \draw[steel,dotted] (.8660254,1.3660254)--(1.65,1.3660254);
+ \draw[steel,|-|] (1.56,.96)--(1.56,1.3660254)
+       node[midway,right,text=ink]{\(z\)};
+ \draw[steel] (.95,0) arc[start angle=0,end angle=30,radius=.45];
+ \node[text=ink] at (1.127,.156) {\(\theta\)};
+ \dimy{0}{1.96}{-.22}{\(d\)}
+ \draw[steel,densely dotted] (0,0)--(0,.8660254) (1.3660254,0)--(1.3660254,.5);
+ \dimx{0}{1.3660254}{-.13}{\(sp\)}
+ \fill[ink] (.6830127,.6830127) circle[radius=1.1pt];
+\end{scope}
+\begin{scope}[shift={(2.49,0)}]
+ \panel{1.4392}{2.046}{When a tilt saves width}
+ \rowpiece{0}{0}{1}{1}{}
+ \rowpiece{1.87842712}{0}{1}{1}{}
+ \draw[ochre,fill=saffron,line width=.67pt]
+  (1.43921356,.560786438)--(2.14632034,1.26789322)--(1.43921356,1.975)
+                         --(.73210678,1.26789322)--cycle;
+ \draw[ochre,very thick] (1,1)--(1.87842712,1)
+       node[midway,above,text=ochre]{\(l\)};
+ \draw[steel,dashed] (1,1)--(1,0) (1.87842712,1)--(1.87842712,0);
+ \outline{2.87842712}{1.975}
+ \dimy{0}{1.975}{3.025}{\(d\)}
+ \dimx{0}{1}{-.13}{\(s\)}
+ \dimx{1}{1.87842712}{-.13}{\(l\)}
+ \dimx{1.87842712}{2.87842712}{-.13}{\(s\)}
+\end{scope}
+\end{tikzpicture}
+\caption{What a Wall Costs and When a Tilt Saves Width}
+\label{fig:chord}
+\fignote{On the left the square projects to length \(sp\) on both
+axes. The smaller square at its center has side \(2s-sp\). The
+horizontal band meets this smaller square at every height. On the
+right the middle square touches the top of the box. The upper edge
+of the band cuts a chord of length \(l\) between the two upright
+squares.}
+\end{figure}
+
+\begin{lemma}[Common band]\label{lem:chord}
+Let a square of side \(s\) in the strip have horizontal projection
+\([a,b]\). Every horizontal line in the band cuts a chord containing
+\([b-s,a+s]\). Some such line cuts a chord of length at least
+\[
+                    \min\{s,\,2(1+\sqrt2)s-2d\}.
+\]
+\end{lemma}
+\begin{proof}
+Let \(\theta\in[0,\pi/4]\) be the inclination of the square, up to
+reflection, and put \(p=\cos\theta+\sin\theta\). Both projections
+have length \(sp\). Center an upright square of side \(s(2-p)\)
+at the same point (\Cref{fig:chord}). It fits inside the original,
+since its projection on either original side has length
+\[
+                   sp(2-p)=s\bigl(1-(p-1)^2\bigr)\le s .
+\]
+Its horizontal projection is \([b-s,a+s]\). Likewise, if the
+original vertical projection is \([a',b']\), the new one is
+\([b'-s,a'+s]\), which contains \([d-s,s]\) since \(b'\le d\)
+and \(a'\ge0\). This gives the first assertion.
+
+Now take the line in the band closest to the center. If it passes
+through the center the chord has length at least \(s\). Otherwise
+we may assume by reflection that the center is below the band,
+so we use the line \(y=d-s\). If the chord has length \(l<s\),
+its endpoints are on adjacent sides. It cuts off a right triangle
+of altitude \(z\), where
+\[
+                2z=2l\sin\theta\cos\theta=(p^2-1)l .
+\]
+The square reaches \(sp-z\) below the line, so
+\[
+                    2(d-s)\ge2sp-(p^2-1)l .
+\]
+The right side is concave in \(p\in[1,\sqrt2]\), with endpoint
+values \(2s\) and \(2\sqrt2s-l\). Since \(d<2s\), the second
+value must be at most \(2(d-s)\).
+\end{proof}
+
+\begin{proposition}\label{prop:lower}
+If \(D\ge d\) and the three tests pass, then \(D\ge W\).
+If in addition \(d<H\), then \(Dd\ge\sqrt3\).
+\end{proposition}
+\begin{proof}
+The unit square gives \(d\ge1\). For \(d<2s\), on each line in the
+interior of the band the chords have disjoint interiors and appear
+in the order of the centers from left to right. Indeed each chord
+contains the abscissa of its center in its interior. The same order and
+disjointness of the chord interiors persist at the edges by continuity.
+
+By \Cref{lem:chord} the first chord reaches at least \(s\) from the
+left wall and the last at least \(s\) from the right. Two squares
+therefore require width at least \(2s\). For \(s=1/\sqrt2\)
+this gives \(D\ge W\) if \(d<W\), and otherwise \(D\ge d\ge W\).
+
+Now let \(s=1/\sqrt3\). If \(d<H=2s\), choose the line in
+\Cref{lem:chord} for the middle square. We need the two end distances
+and the length of its chord. Hence
+\begin{equation}\label{eq:triple}
+   D\ge\min\{3s,(4+2\sqrt2)s-2d\}.
+\end{equation}
+Multiplying by \(d\), the first bound gives \(\sqrt3\,d\ge\sqrt3\).
+The other gives a concave quadratic whose values at \(1\) and \(H\)
+are \((4+2\sqrt2)/\sqrt3-2\) and \(4\sqrt2/3\), both greater than
+\(\sqrt3\). This proves the assertion.
+\end{proof}
+
+In fact \eqref{eq:triple} is sharp for each \(s\le d<2s\).
+The two placements are recorded by \citet{Friedman}, and
+\citet{Daniel} reports a proof of the exact boundary.
+For width \(3s\) use a single row. When the second term is smaller,
+place two upright squares in the bottom corners and tilt the middle
+square through \(45^\circ\)
+against the top (\Cref{fig:chord}). Its bottom vertex has height
+\(d-\sqrt2s\), so its width at height \(s\) is \(2(1+\sqrt2)s-2d\).
+Below \(s\) it is narrower. At \(d=2s\)
+the band shrinks to one line. Two squares can then touch along the
+line and the three squares fit in two rows.
+
+Since \(C<\sqrt3\), \Cref{prop:lower} gives the lower bound in
+\Cref{thm:main} and the only possible dimensions for equality. It also proves the
+implication from the tests to the dimensions in \Cref{thm:tests}. It remains to
+pack the rectangles in the \(W\)-by-\(H\) box.
+
+\proofhead{Reduction to finite families.}
+For a countably infinite family, a longest piece need not exist.
+For example, the long sides can tend to one from below while the
+short sides decrease geometrically. We therefore pass to the limit
+\emph{after} packing, using the compactness argument for geometric
+packings \citep{Martin}.
+
+Pack each finite initial segment in any fixed enumeration independently.
+A piece has two choices of orientation and its center lies in a
+compact rectangle. Pass to a subsequence on which the placement of
+the first piece converges, then a further subsequence for the second
+piece, and continue. The diagonal subsequence converges for each
+fixed piece. Containment is closed. If the interiors of two limiting
+pieces met, a point strictly inside both would belong to both interiors
+along the subsequence for all sufficiently late terms. This contradicts
+the finite packings.
+
+We may therefore assume from now on that the list is finite.
+% --------------------------------------------------------------------------
+\section{What a Failed Shelf Tells Us}\label{sec:row}
+We write the dimensions of piece \(i\) as \((s_i,l_i)\), short side
+first. A piece \emph{stands} if it has width \(s_i\) and height \(l_i\).
+It \emph{lies flat} if it has width \(l_i\) and height \(s_i\).
+Either box dimension can serve as the base. When we change the base,
+we start a new packing.
+
+Order the pieces by decreasing \(l_i\), breaking ties by index. Take the
+longest initial segment \(P\) that fits standing on base \(W\).
+Its width is \(p=\sum_{i\in P}s_i\). The height is never a problem
+since \(1<H\). If the row takes all the pieces we are done.
+Otherwise write \(S=(s,u)\) for the first piece that does not fit.
+We call it the \emph{overflow}. Write \(Q\) for \(S\) and all the
+pieces after it. The width left at the end of the row is \(g=W-p\).
+Then
+\begin{equation}\label{eq:start}
+ 0\le g<s\le u,\qquad Wu<(p+s)u\le1,\qquad u<W/2<p .
+\end{equation}
+Indeed, the pieces through \(S\) all have long side at least \(u\),
+and \(1/W=W/2\).
+
+The value \(u\) plays two roles. We have a solid band of height \(u\)
+under the standing pieces. At the same time every piece still to be
+placed has width at most \(u\) in either orientation. This lets us
+use a shelf bound even though the space above the row is a staircase.
+
+\subsection{The Pieces That Force the Next Shelf}\label{sec:shelves}
+For now let \(B\) be either base with \(p\le B\) and let \(D\)
+be the other dimension. Stand \(P\) flush left along the base. Leave the
+\((B-p)\)-by-\(u\) \emph{gap} at the bottom right free for now.
+
+Take a nonempty subfamily of \(Q\) in specified orientations.
+Fill shelves from right to left, starting at the top of the box,
+in decreasing order of height. Each piece is aligned with the top
+of its shelf. Break ties consistently, in an order we specify
+when it matters. The first piece on a shelf is its \emph{leader} and its
+height is the height of the shelf. Use the width free at the
+\emph{bottom} of the shelf throughout. This width is available all
+the way to the top since the row slopes down to the right. When
+the next piece would not fit, start a new shelf just below the old one. The test fails if a
+leader would hit the standing row or enter the bottom band of
+height \(u\).
+
+Let \(w,h\) be the width and height of the first leader. That piece
+accounts for its own area \(wh\). For each later leader, we count the
+pieces that forced us to start its shelf. This is the familiar shelf
+argument of \citet{MeirMoser}, with a changing width. We record the
+count at each depth because we will use it again in \Cref{sec:long}.
+
+\begin{lemma}[Shelf bound]\label{lem:shelf}
+If the test fails, the total area \(A\) of \(P\) and the pieces
+submitted to the test satisfies
+\begin{equation}\label{eq:shelf}
+             A>pu+wh+(B-u)(D-h-u).
+\end{equation}
+If \(h<D-u\), we may add to the right side the area of \(P\)
+above height \(D-h\). If, in addition, a submitted piece has width
+\(u\) and height \(s\), we may also add \((u-w)s\).
+\end{lemma}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=4.18cm,y=4.18cm,font=\small]
+\begin{scope}
+  \panel{.775}{1.08}{Starting the next shelf}
+  \gapbox{1.175}{0}{.375}{.39}
+  \node[fill=saffron,text=ochre,inner sep=1.4pt] at (1.3625,.195) {gap};
+  \rowpiece{0}{0}{.23}{.98}{}
+  \rowpiece{.23}{0}{.25}{.78}{}
+  \rowpiece{.48}{0}{.355}{.61}{}
+  \rowpiece{.835}{0}{.34}{.44}{}
+  \accentpiece{1.19}{.70}{.36}{.30}{\(L_i\)}
+  \tailpiece{.90}{.73}{.29}{.27}{\(1\)}
+  \tailpiece{.58}{.752}{.32}{.248}{\(2\)}
+  \tailpiece{1.31}{.485}{.24}{.215}{\(3\)}
+  \draw[steel,dashed] (0,.70)--(1.55,.70);
+  \draw[ochre,dashed] (0,.39)--(1.55,.39);
+  \outline{1.55}{1}
+  \dimy{.7}{1}{-.072}{\(y\)}
+  \dimy{0}{.39}{-.072}{\(u\)}
+  \dimx{0}{.48}{-.074}{\(P_0(y)\)}
+  \dimx{1.19}{1.55}{-.074}{\(w_i\)}
+\end{scope}
+\begin{scope}[shift={(1.92,0)}]
+  \panel{.775}{1.08}{Counting area}
+  \draw[steel,dashed] (0,.7)--(1.55,.7) (0,.485)--(1.55,.485);
+  \rowpiece{0}{.485}{.48}{.215}{row}
+  \tailpiece{.48}{.485}{.29}{.215}{\(1\)}
+  \tailpiece{.77}{.485}{.32}{.215}{\(2\)}
+  \tailpiece{1.09}{.485}{.24}{.215}{\(3\)}
+  \draw[ink,thin] (0,.13)--(0,.95) (1.55,.13)--(1.55,.95);
+  \dimx{0}{1.55}{.90}{\(B\)}
+  \dimx{0}{1.19}{.25}{\(B-w_i\)}
+  \dimx{1.19}{1.55}{.25}{\(w_i\)}
+  \draw[rust,densely dashed,thick] (1.19,.25)--(1.19,.81);
+  \draw[steel,|-|] (-.045,.485)--(-.045,.70);
+  \node[anchor=east,text=ink,inner sep=1pt] at (-.05,.5925) {\(h_{i+1}\)};
+\end{scope}
+\end{tikzpicture}
+\caption{How Much Area a New Shelf Accounts For}
+\label{fig:shelf}
+\fignote{In this schematic, piece 3 is too wide for the space left
+on the shelf led by \(L_i\). Each of pieces 1, 2 and 3 contributes its
+width over the
+height of piece 3. The right drawing counts these contributions
+together with the standing row. Their sum exceeds \(B-w_i\).}
+\end{figure}
+
+\begin{proof}
+Measure depth \(y\) from the top. Let \(P_0(y)\) be the total width
+of standing pieces taller than \(D-y\). It is nondecreasing in \(y\).
+Suppose shelf \(i\), with leader of width \(w_i\), has its bottom at
+depth \(y\) and forces a new shelf. Form a \emph{block} consisting of
+the pieces strictly after the leader of shelf \(i\) through the next
+leader, including the latter (\Cref{fig:shelf}). The blocks are
+disjoint. If the next leader has height \(h_{i+1}\), then
+\[
+ \text{width of the block}> B-P_0(y)-w_i,\qquad
+ \text{each height in the block}\ge h_{i+1}.
+\]
+The first inequality says exactly that the next leader did not fit.
+
+Suppose \(h<D-u\). Count each member of the block at its full width
+on the interval
+\begin{equation}\label{eq:interval}
+              \bigl(y,\ \min\{y+h_{i+1},D-u\}\bigr).
+\end{equation}
+At every depth in this interval the block and the row together
+contribute more than \(B-w_i\ge B-u\). If the interval has length
+\(b\), a member of width \(v\) and height \(a\) still has
+\(v(a-b)\) of its area uncounted.
+
+These intervals run from \(h\) to the bottom of the failed shelf,
+stopping at the band if they reach it. If they stop earlier, the
+failed leader was blocked by the row, which alone contributes more
+than \(B-u\) from then on to the band. This also covers failure of
+the very first leader. Integrating from \(h\) to \(D-u\) and adding
+\(pu+wh\) gives \eqref{eq:shelf}, with the part of the row above
+\(D-h\) still uncounted. If \(h>D-u\), the inequality follows from
+\(A\ge pu+wh\). At equality \(h=D-u\), failure implies that some
+standing piece is taller than \(u\) or that there is another piece
+on the list.
+
+For the last assertion suppose \(w<u\), and consider the piece
+of width \(u\) and height \(s\). If the first leader fails, this
+piece's whole area is uncounted. Otherwise the first block gives an
+extra \(u-w\) per unit of depth on its interval. If its length
+\(b\) is less than \(s\), the piece is in the first block or is
+still unused. Indeed, either the next leader has height less than
+\(s\) or it runs into the band. We can therefore count at least
+\(u(s-b)\) more. In either case the gain is at least \((u-w)s\).
+\end{proof}
+
+\subsection{What Can Go in the Gap?}\label{sec:allowance}
+For the first test on either base, lay all of \(Q\) flat. The
+first leader need not be the overflow \(S\). The overflow has the
+largest \emph{long} side \(u\) in \(Q\), whereas the leader has
+the largest \emph{short} side \(h\). Choose \(S\) in a tie if
+possible. With \(w\) the long side of the leader, we have
+\[
+                 g<s\le h\le w\le u .
+\]
+Define the amount left out of the unit area by \eqref{eq:shelf} as
+\begin{align}
+ \eta_B&=1-pu-wh-(B-u)(D-h-u) \notag\\
+       &=1-C+u(H-u)+gu+h(B-u-w).
+ \label{eq:eta}
+\end{align}
+If the test fails, \(\eta_B>0\). More importantly, if we can pack
+a selection of pieces other than the leader in the gap and their
+area is at least \(\eta_B\), we are done. Put them there and repeat
+the test on the others. The right side of \eqref{eq:shelf} is
+unchanged and there is too little area left for failure.
+
+We will use a slightly smaller threshold. If \(h<D-u\) and the
+selection also avoids \(S\), the refinement in \Cref{lem:shelf}
+applies, since \(S\) has width \(u\) and height \(s\). Thus the
+required area can be reduced to
+\begin{equation}\label{eq:save}
+                 \eta_B-(u-w)s .
+\end{equation}
+This is positive if the initial test failed. Since we reserved
+the bottom band, we can use the gap without interfering with the
+shelves.
+
+\subsection{Which Base Should We Use?}\label{sec:base}
+How large can the target \(\eta_B\) be? When both bases are available,
+the targets differ by
+\(\eta_W-\eta_H=(W-H)h\). Thus the shorter base gives the smaller
+target, at the cost of a narrower gap. We use it whenever we can.
+If the standing row is too wide for this, then the gap on the longer
+base is itself narrow, which also limits the target.
+
+Here and below put
+\[
+       \Delta=W-H,\qquad e=\Delta^2/2=5/3-C,\qquad x_+=\max\{x,0\}.
+\]
+If \(p\le H\), use \(B=H\). Since \(g<h\le w\), \eqref{eq:eta} gives
+\[
+       \eta_H\le 1-C+u(H-u)+h(H-h)\le1-C+H^2/2 .
+\]
+If \(p>H\), use \(B=W\). Now \(g<\Delta\), so with \(m=(u+h)/2\),
+\[
+       \eta_W\le 1-C+u(W-u)+h(W-u-h)
+                \le 1-C+2Wm-3m^2\le1-C+W^2/3 .
+\]
+The two bounds are the same, since \(H^2/2=W^2/3=2/3\). Thus on
+our chosen base, if the shelves fail,
+\begin{equation}\label{eq:smalltarget}
+                      0<\eta_B\le e\approx0.03367 .
+\end{equation}
+
+Failure also gives a lower bound on the first height. Indeed
+\(\eta_W\ge\eta_B>0\) gives
+\[
+ C-1<u(H-u)+gu+h(W-u-w)\le H^2/4+h(W-h).
+\]
+Since \(H^2/4+\Delta H=C-1\) and \(h<W/2\), we have
+\begin{equation}\label{eq:large}
+                         h>\Delta\approx0.259513 .
+\end{equation}
+
+Call a piece of \(Q\) \emph{small} if it fits individually in the gap,
+that is, if its short side is at most \(B-p\). All others are
+\emph{large}. Both \(S\) and the leader are large since
+\(h\ge s>g\ge B-p\). We can therefore use any selection of small
+pieces in \eqref{eq:save} as soon as we have checked \(h<D-u\).
+The next section gives a way to make that selection and a way to
+turn the standing row.
+% --------------------------------------------------------------------------
+\section{Turning a Row and Filling a Gap}\label{sec:turn}
+How much of the standing row can we turn? How much of the rest can
+we put in the gap? We will need both constructions on either base.
+
+\subsection{How Many Pieces Have to Stay Upright?}
+Suppose we want to turn the standing row into a stack inside a column
+of width \(L\). We can do this as soon as the first piece fits across
+the column, since the others are no longer. If it is too long, leave
+it standing against the left edge. The next piece may be shorter, but
+we also have less width. Continue in this way. At width \(x\) already
+left standing, the next piece stays upright if its long side exceeds
+\(L-x\).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=4.78cm,y=4.78cm,font=\small,>=Latex]
+\begin{scope}
+ \panel{.536}{1.25}{Which pieces must stand?}
+ \rowpiece{0}{0}{.14}{1}{}
+ \rowpiece{.14}{0}{.13}{.86}{}
+ \tailpiece{.27}{0}{.27}{.65}{\(1\)}
+ \tailpiece{.54}{0}{.33}{.52}{\(2\)}
+ \tailpiece{.87}{0}{.19}{.47}{\(3\)}
+ \fill[saffron] (0,.47)--(0,.93)--(.27,.66)--(.27,.47)--cycle;
+ \fill[pattern=north east lines,pattern color=ochre!60]
+    (0,.47)--(0,.93)--(.27,.66)--(.27,.47)--cycle;
+ \draw[ink,line width=.55pt] (.14,0)--(.14,.86);
+ \draw[ochre,thick] (0,.93)--(.46,.47);
+ \draw[ochre,dashed] (0,.47)--(1.09,.47);
+ \node[text=ink,left] at (0,.47) {\(m\)};
+ \node[text=ink,left] at (0,.93) {\(L\)};
+ \dimx{0}{.27}{-.070}{\(x\)}
+ \dimx{0}{.46}{1.11}{\(c=L-m\)}
+ \node[text=ochre] (slant) at (.63,.91) {\(L-z\)};
+ \draw[->,ochre] (slant.west)--(.232,.71);
+\end{scope}
+\begin{scope}[shift={(1.55,0)}]
+ \panel{.465}{1.25}{Turning the rest}
+ \rowpiece{0}{0}{.14}{1}{}
+ \rowpiece{.14}{0}{.13}{.86}{}
+ \tailpiece{.27}{0}{.65}{.27}{\(1\)}
+ \tailpiece{.27}{.27}{.52}{.33}{\(2\)}
+ \tailpiece{.27}{.60}{.47}{.19}{\(3\)}
+ \draw[ink,dashed] (.27,.86)--(.27,\Hplot);
+ \outline{.93}{\Hplot}
+ \dimx{0}{.27}{-.070}{\(x\)}
+ \dimx{.27}{.93}{-.070}{\(L-x\)}
+ \dimy{0}{\Hplot}{1.00}{\(H\)}
+\end{scope}
+\end{tikzpicture}
+\caption{The Triangle Covered by the Pieces Kept Standing}
+\label{fig:triangle}
+\fignote{The first two pieces have to stay upright. Their area above
+\(m\) covers the hatched part of the triangle. At \(x\) the long side
+of piece 1 is at most \(L-x\), so pieces 1, 2 and 3 can all be turned.}
+\end{figure}
+
+\begin{lemma}[Turning a row]\label{lem:turn}
+Fix \(0<m<L\), put \(c=L-m\) and let \(E_m\) be the area of the
+standing row above height \(m\). If the width left standing reaches
+or passes \(c\), then \(E_m>c^2/2\). If we stop at \(x<c\), then
+\begin{equation}\label{eq:triangle}
+                  E_m\ge cx-x^2/2=\tfrac12\bigl(c^2-(c-x)^2\bigr).
+\end{equation}
+\end{lemma}
+\begin{proof}
+A piece left standing at coordinate \(x_0\) is taller than \(L-x_0\),
+hence taller than \(L-z\) at every coordinate \(z\) it covers.
+Above \(m\) these pieces therefore cover the region under the line
+\(c-z\) up to \(c\) or the point where we stop
+(\Cref{fig:triangle}). Integration proves both assertions, with
+strict inequality whenever a positive width is left standing.
+\end{proof}
+
+In particular, if \(E_m\le c^2/2\), we stop with more than \(m\)
+units of width free. All the remaining pieces fit across this width.
+Stacking them takes height equal to the sum of their short sides.
+We will arrange for this sum to be at most \(H\).
+
+\subsection{How Much Area Can We Put in the Gap?}\label{sec:gap}
+A piece of \(Q\) fits individually in a \(b\)-by-\(u\) gap if its
+short side is at most \(b\), where \(b\le u\). We will know an area
+\(\lambda^2\) such that putting at least this much in the gap would
+make the shelf test succeed. We want to conclude that all the pieces
+that fit individually have small \emph{total} area. The difficulty is
+that the first selection reaching \(\lambda^2\) may overshoot it.
+
+We use a simple strip bound. Pieces of total area \(R\) and long sides
+at most \(u\) fit in a strip of width \(u\) and height
+\begin{equation}\label{eq:strip}
+                         2R/u+u/8 .
+\end{equation}
+Lay them flat. Stack the pieces wider than \(u/2\) individually.
+Each takes height at most twice its area divided by \(u\).
+Put the rest in shelves in decreasing order of height. If the first
+height is \(a\) and the sum of the shelf heights is \(z\), the area
+of these pieces is at least \(a^2+(u/2)(z-a)\). Indeed the first
+leader has area at least \(a^2\) and the blocks in
+\Cref{fig:shelf} each have width greater than \(u/2\).
+Now \(a-2a^2/u\le u/8\), which gives \eqref{eq:strip}. An empty
+group requires no height.
+
+We can use any \(0<r\le u\) in place of \(u\) on the right of
+\eqref{eq:strip} while keeping the full strip width \(u\).
+Stack pieces wider than \(r/2\) individually in width \(u\)
+and fill shelves of width \(r\) with the rest.
+
+How do we select pieces of area at least \(\lambda^2\)?
+If one piece suffices, take it. Otherwise take pieces of area at
+least \(\lambda^2/2\) first, in any order, then the rest. Stop at
+the target or when the list runs out. If we take more than two pieces,
+the last adds at most half the target.
+
+\begin{lemma}[The gap]\label{lem:gap}
+Suppose the short sides are at most \(b\), the long sides at most
+\(u\), and
+\begin{equation}\label{eq:gapcond}
+             0<\sqrt2\,\lambda\le b,\qquad b+\lambda\le u .
+\end{equation}
+Split the pieces into two lists according to whether the long
+side exceeds \(b\). Each list's selection fits separately in the
+\(b\)-by-\(u\) gap. If \(3\lambda\le\min\{u,2b\}\), the selection
+from the combined list fits as well.
+
+Any subfamily of area at most \(\lambda^2\) fits in the gap.
+If all its long sides exceed \(b\), it fits in half the gap, of
+dimensions \(b/2\) by \(u\).
+\end{lemma}
+\begin{proof}
+Use width \(u\) and height \(b\). Put \(r=\min\{u,2b\}\).
+Any area of at most \(r\lambda/2\) fits, since the strip bound gives
+height at most
+\[
+              \lambda+r/8\le\lambda+b/4<b .
+\]
+This includes \(\lambda^2\), since \(r\ge b+\lambda\ge2\lambda\).
+If all long sides exceed \(b\), the short sides sum to at most
+\(\lambda^2/b\le b/2\) for area \(\lambda^2\).
+
+A single piece fits. Otherwise each selected piece has area less
+than \(\lambda^2\), hence short side less than \(\lambda\).
+The selection is either a pair or has area at most \(3\lambda^2/2\).
+
+\proofhead{One list.}
+Pieces with long sides above \(b\) have total area at most
+\(2\lambda^2\le b^2\) in the selection, so again we can stack them.
+For pieces with long sides at most \(b\), turn the gap to give
+height \(u\). A pair takes height at most \(2\lambda\le u\).
+For area at most \(3\lambda^2/2\) the strip bound in width \(b\)
+gives the following bound on the height, since
+\(b\lambda\ge\sqrt2\,\lambda^2\) and \(b^2\ge2\lambda^2\),
+\[
+ \frac{3\lambda^2}{b}+\frac b8\le
+ \lambda+\left(\frac{3-\sqrt2}{2}+\frac18\right)b
+ \le \lambda+b\le u .
+\]
+
+\proofhead{Both lists.}
+Now \(r\ge3\lambda\), so the first strip bound covers
+\(3\lambda^2/2\). Only a mixed pair needs attention. Let \(l>b\)
+be its larger long side. If \(l\le2\lambda\), put it end to end
+with the short side of the other piece along \(u\). They take at
+most \(3\lambda\). If \(l>2\lambda\), its short side is less than
+\(\lambda/2\). Now put the two short sides end to end along \(b\).
+They take at most \(3\lambda/2\).
+\end{proof}
+
+If either selection reaches the target, put it in the gap and repeat
+the shelf test. Otherwise we have two whole lists of area less than
+\(\lambda^2\) each, one of which fits in half the gap. When the
+combined selection is available, we either finish at once or all
+the small pieces together have area less than \(\lambda^2\) and fit
+in the gap.
+% --------------------------------------------------------------------------
+\section{When the Row Fits on the Shorter Side}\label{sec:short}
+Suppose \(p\le H\). We stand the same row \(P\) along the shorter
+base, with height \(W\) available. This costs us \(\Delta\) in the
+width of the gap, which is now
+\[
+                         q=H-p=g-\Delta .
+\]
+What we gain is room for the overflow \(S\) to stand at the top.
+By \eqref{eq:start}, \(2u<W\), so even with the bottom band
+reserved there is height for a shelf of height \(u\).
+
+A piece of \(Q\) is now small if its short side is at most \(q\).
+We first show that we can put all the small pieces in the gap or
+finish at once. The main step is to show that if three or more
+large pieces follow \(S\), we can finish with shelves. We give
+separate packings for zero, one and two.
+
+\subsection{The Size of the Gap}\label{sec:shortgap}
+Suppose the shelf test with all of \(Q\) flat on base \(H\) fails.
+How much room is left in the area bound?
+
+Write
+\[
+          \alpha=H-W/2,\qquad \delta=\sqrt e=\Delta/\sqrt2,
+          \qquad Y=W-2u .
+\]
+The pieces through \(S\) use more than \(Wu\) units of area.
+Above the bottom band and below a top shelf of height \(u\) there
+would be depth \(Y\), at a rate \(H-u\) in the shelf bound.
+The difference is the quadratic
+\begin{equation}\label{eq:F}
+ F=1-Wu-(H-u)Y=(u-\alpha)Y=e-2(u-H/2)^2 .
+\end{equation}
+In particular, the most we can have left is \(e=\delta^2\).
+We will see that a single large piece costs more than this.
+
+\begin{lemma}[A lower bound on the gap]\label{lem:shortgap}
+If the test fails, then
+\[
+     \alpha<u<W/2,\qquad q>\delta,\qquad
+                  u-q<\Delta+e/\alpha<4\Delta/3 .
+\]
+Either we can finish by putting a selection of small pieces in the gap
+and repeating the test, or all the small pieces fit in the gap and their
+total area \(R\) satisfies
+\begin{equation}\label{eq:R}
+                  R\le F-\alpha(u-\Delta-q).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Since \(h\le u<W-u\), the saving in \eqref{eq:save} applies.
+Expanding it gives
+\begin{equation}\label{eq:shortlambda}
+ 0<\lambda^2:=\eta_H-(u-w)s
+       =F-(u-h)(H-u)-(h-s)w-(s-g)u .
+\end{equation}
+Thus \(F>0\) and \(u>\alpha\). Also \(h>\alpha\), since
+\((u-h)(H-u)<(u-\alpha)Y\) and \(Y\le H-u\).
+The three coefficients \(H-u,w,u\) in \eqref{eq:shortlambda}
+are now all at least \(\alpha\). The three differences they multiply
+add to \(u-g\). Putting \(q_0=u-\Delta\) gives
+\begin{equation}\label{eq:q}
+ \lambda^2\le F-\alpha(q_0-q),\qquad
+ q>q_0-F/\alpha,\qquad q<q_0\le\alpha .
+\end{equation}
+The minimum of \(q_0-F/\alpha\) over \(u\) is
+\[
+         \alpha-\Delta-\frac{(2\Delta-\alpha)^2}{8\alpha}
+          >\delta .
+\]
+Also \(u-q<\Delta+e/\alpha<4\Delta/3\). All comparisons between
+constants here and below follow, for example, from the rational
+bounds obtained by squaring the endpoints in
+\[
+          1.41421356<W<1.41421357,\qquad
+          1.15470053<H<1.15470054 .
+\]
+
+Can we use the two lists together? The mixed pair in
+\Cref{lem:gap} tells us exactly what to check. We need room for
+three lengths \(\lambda\) along \(u\), or three half lengths along
+\(q\), whichever direction the pair requires. We show that
+\begin{equation}\label{eq:thirds}
+                         3\lambda\le\min\{u,2q\}.
+\end{equation}
+
+First give the gap its full possible width \(q_0\). Write
+\(\beta=W/2\) and split the interval \([\alpha,\beta]\) at \(u\)
+into lengths \(x=u-\alpha\) and \(y=\beta-u\).
+Then \(x+y=\Delta\) and \(F=2xy\). Both lengths we want to
+bound from below are weighted averages of their endpoint values,
+\[
+          \Delta u=\beta x+\alpha y,\qquad
+          2\Delta q_0=2\alpha x+2(\alpha-\Delta)y .
+\]
+In both sums the product of the coefficients is at least
+\(\alpha\beta>9e\), since \(4(\alpha-\Delta)>\beta\).
+By the arithmetic--geometric mean inequality, both squares are
+at least \(36e xy=9\Delta^2 F\). Thus \(9F\le\min\{u^2,4q_0^2\}\).
+
+Shrinking the gap from \(q_0\) to \(q\) costs at most
+\(8\alpha(q_0-q)\) in \(4q_0^2\), since \(q_0\le\alpha\).
+By \eqref{eq:q} we save at least \(9\alpha(q_0-q)\) in
+going from \(9F\) to \(9\lambda^2\). This proves \eqref{eq:thirds}.
+It gives \(\sqrt2\,\lambda<q\), and \(q+\lambda\le q+\delta<u\).
+Thus \Cref{lem:gap} gives the packing or \(R\le\lambda^2\),
+which proves \eqref{eq:R}.
+\end{proof}
+
+\subsection{If Only the Overflow Remains}\label{sec:alone}
+We first settle the case in which every piece after \(S\) is small.
+With the small pieces in the gap, try \(S\) flat at the top right.
+If this fails, the pieces of \(P\) taller than \(W-s\) have total
+width \(x_0>H-u\). As in \Cref{fig:three}, these are precisely the
+pieces we want to leave standing.
+
+Go back to base \(W\) and put \(L=W-x_0\). We have \(x_0<W-s\),
+since otherwise the first group and \(S\) alone have area greater
+than \((W-s)^2+su\ge W^2/2=1\). The remaining row has width
+\(p-x_0>L-s\), since \(p>W-s\). Consider its area \(E_s\) above
+height \(s\). The first group, the bottom of the remaining row
+and \(S\) use more than
+\[
+ x_0(W-s)+s(L-s)+su
+     =1-\tfrac12(L-s)^2+\tfrac12(x_0-s)^2+s(u-s) .
+\]
+Hence \(E_s<(L-s)^2/2\). By \Cref{lem:turn} in width \(L\) we can
+leave a little more of the row standing if necessary and turn the rest.
+The total width \(x\) left standing satisfies \(x_0\le x<W-s<p\).
+At least one piece is turned, so \(W-x\ge u\).
+
+Stack the remaining members of \(P\) flat to the right and stand
+\(S\) above them. This leaves height
+\[
+             H-(p-x)-u=q+x-u>q+H-2u .
+\]
+This is enough for the small pieces by \eqref{eq:strip}.
+Indeed we need \(u(q+H-2u-u/8)\ge 2R\). For \(q_0=u-\Delta\)
+the left side is at least \(2e\), by concavity in \(u\) and
+evaluation at \(\alpha,W/2\). Decreasing \(q_0\) to \(q\) costs
+\(u(q_0-q)\), while \eqref{eq:R} saves at least
+\(2\alpha(q_0-q)\) on the right and \(2\alpha>u\).
+This finishes the case.
+\subsection{Two Tests That Differ by One Turn}\label{sec:onet}
+There is now at least one large piece after \(S\). Denote these pieces by
+\((k_i,v_i)\), \(1\le i\le n\), with \(q<k_i\le v_i\le u\).
+Let \(K=\sum_i k_i\). Choose one with the smallest short side and
+call it \((t,v)\), so \(t=\min_i k_i\).
+
+We keep \(P\) standing on base \(H\) and put the small pieces in the
+gap. First try to stand \(S\) and all \(n\) large pieces together on
+one shelf, using the width free at height \(W-u\). If this fails,
+turn just \((t,v)\) flat and allow a second shelf. This piece now
+takes width \(v\) in place of \(t\), but a new shelf led by it needs
+height only \(t\), the least we could get by turning any one piece.
+Even if it is a square, the second shelf gives us another chance.
+
+The two tests tell us about \(P\) at different heights. Let \(E\)
+be the area of the standing row above \(u\), and \(X\) its width
+above \(W-u\). Thus
+\[
+ E=\sum_{i\in P}s_i(l_i-u),\qquad
+ X=\sum_{i\in P:\,l_i>W-u}s_i,\qquad E\ge XY .
+\]
+If the first test fails, then \(X>H-s-K\). In either test the total
+area bound and \eqref{eq:F} give
+\begin{equation}\label{eq:SE}
+ E+\sum_i k_iv_i+R
+       \le 1-(p+s)u=(H-u)Y+F-(s-g)u .
+\end{equation}
+
+For the second test, apply the shelf rule starting with \(S\)
+standing. Follow it by the other standing pieces in decreasing order
+of height and put the flat piece \((t,v)\) last. This is a legal
+order since every standing piece in the test has height at least
+\(t\).
+
+\begin{lemma}[The last piece]\label{lem:last}
+If the second test fails, it fails with the last piece starting
+the second shelf.
+\end{lemma}
+\begin{proof}
+The first leader has height \(u\) and width \(s\), so the shelf
+bound counts \(pu+su+(H-u)Y\). By \eqref{eq:SE} there is at most
+\(F\le e\) left over. Every piece on the list has area greater
+than \(q^2>e\). Thus we cannot leave even one piece unused after the failed
+leader. It must be the last piece.
+It remains to exclude a third shelf.
+
+Suppose there is a third leader. The second leader stands, so its
+width is at most its height \(a\). Let \(b\) be the length of the
+interval \eqref{eq:interval} charged to the third leader. Then
+\(a+b\le Y\). The second block and the row give an extra \(u-a\)
+per unit of depth on this interval. If the third leader has width
+\(w'\) and height \(h'\), its unused area satisfies
+\[
+          w'(h'-b)\ge\delta(h'-b)\ge\delta(\delta-b),
+\]
+since both sides exceed \(\delta\) and \(b\le h'\).
+
+Thus the extra area is at least
+\begin{align*}
+ (u-Y+b)b+\delta(\delta-b)
+    &\ge e+b^2-(H-2u)b\\
+    &\ge e-\tfrac14(H-2u)^2\ge F .
+\end{align*}
+Here \(\delta+Y-u\le H-2u\) since \(u>\alpha>\delta+\Delta\).
+This exhausts the available area, contradicting the strict
+inequality in the shelf bound.
+\end{proof}
+
+Put \(y=(Y-t)_+\). This is the height left between the bottom
+band and the second shelf if it fits in height, and zero otherwise.
+We will use the same \(y\) in two ways (\Cref{fig:twoheights}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=6.43cm,y=6.43cm,font=\small,>=Latex]
+\foreach \offset/\name in {0/Two failed shelves,1.289/The shelf and the triangle}{
+ \begin{scope}[shift={(\offset,0)}]
+  \panel{.44}{.474}{\name}
+  \draw[steel,thin] (0,0)--(0,.356);
+  \draw[steel,densely dashed] (0,.354)--(.927,.354);
+  \draw[steel,thin] (0,0)--(.927,0);
+  \tailpiece{0}{0}{.88}{.084}{}
+  \dimx{0}{.88}{-.056}{\(H-v\)}
+  \draw[|-|,steel] (.919,0)--(.919,.084);
+  \node[right,text=ink,inner sep=2pt] at (.919,.042) {\(y\)};
+ \end{scope}
+}
+\begin{scope}
+ \rowpiece{0}{.084}{.355}{.270}{}
+ \dimx{0}{.355}{.414}{\(H-s-K\)}
+ \dimy{.084}{.354}{.919}{\(t\)}
+ \dimy{0}{.354}{-.062}{\(Y\)}
+ \node[anchor=south,text=ink,inner sep=2.7pt] at (.692,.354) {\(W-u\)};
+ \node[anchor=north,text=ink,inner sep=2.5pt] at (.692,0) {\(u\)};
+\end{scope}
+\begin{scope}[shift={(1.289,0)}]
+ \fill[saffron] (0,.084)--(0,.244)--(.16,.084)--cycle;
+ \fill[pattern=north east lines,pattern color=ochre!56]
+               (0,.084)--(0,.244)--(.16,.084)--cycle;
+ \draw[ochre,thick] (0,.084)--(0,.244)--(.16,.084)--cycle;
+ \draw[ochre,densely dashed,thick] (.16,.084)--(.244,0);
+ \dimy{0}{.244}{-.062}{\(c\)}
+ \draw[steel,thin] (0,.265)--(0,.304) (.16,.11)--(.16,.304);
+ \draw[|-|,steel] (0,.29)--(.16,.29);
+ \node[anchor=west,inner sep=1pt,text=ochre] at (.182,.29) {\(c-y\)};
+ \node[anchor=west,inner sep=1pt,text=ochre] (tri) at (.391,.179) {\(\tfrac12(c-y)^2\)};
+ \draw[->,ochre] (tri.west)--(.072,.145);
+\end{scope}
+\end{tikzpicture}
+\caption{Two Ways to Count the Area Above \(u\)}
+\label{fig:twoheights}
+\fignote{Both drawings show the band from \(u\) to \(W-u\), for
+different values of \(K\). On the left the two shelf tests give
+lower bounds on the width at two heights. On the right \(s+K>H\)
+and the top bound is gone. If too many pieces have to stay upright,
+the triangle in \Cref{fig:triangle} replaces it. The hatching shows
+the part of the triangle that adds to the area already counted.}
+\end{figure}
+
+\begin{lemma}[Two heights]\label{lem:twoheights}
+If both tests fail, then
+\begin{equation}\label{eq:twoheights}
+ F\ \ge\ t(u+K-H)_+ +(u-v)y+\sum_i k_i(v_i-t).
+\end{equation}
+In particular \(2t>Y\), and at most two large pieces remain after \(S\).
+\end{lemma}
+\begin{proof}
+Consider the part of \(P\) between heights \(u\) and \(W-u\).
+The first test gives width at least \((H-s-K)_+\) all the way up.
+If \(t\le Y\), the last piece in \Cref{lem:last} fails because more
+than \(H-v\) units of width are occupied above \(W-u-t\). This
+gives a second bound on the bottom \(y\) units. Thus
+\begin{equation}\label{eq:two-strips}
+              E\ge (H-s-K)_+(Y-y)+(H-v)y .
+\end{equation}
+When \(t>Y\), the second shelf fails on height alone and the
+second term vanishes.
+
+Compare these widths with the \(H-u\) that we counted in
+\eqref{eq:SE}. We gain \(u-v\) on the bottom \(y\) units. On the
+rest we lose at most \(\min\{K,H-u\}\) per unit, since \(s\le u\).
+This loss lasts for height \(Y-y\le t\), and the large pieces
+themselves have area at least \(Kt\). Hence
+\[
+ E+Kt-(H-u)Y
+ \ge (u-v)y+Kt-t\min\{K,H-u\}=(u-v)y+t(u+K-H)_+ .
+\]
+Adding the remaining area \(\sum_i k_i(v_i-t)\) of the large pieces
+and using \eqref{eq:SE} proves \eqref{eq:twoheights}.
+
+If \(2t\le Y\), then \(y\ge t\), so the last two terms of \eqref{eq:twoheights}
+contribute at least
+\[
+              t(u-v)+t(v-t)=t(u-t)>e .
+\]
+Indeed \(t>\delta\) and \(u-t\ge2u-W/2>2\alpha-W/2>\delta\).
+This is impossible.
+
+Finally suppose \(n\ge3\). Count just three large pieces and
+the rectangle of height \(y\) in \eqref{eq:two-strips}.
+Increasing \(v\) above \(t\) costs \(t\) per unit on the piece
+and saves only \(y<t\) on the rectangle. Hence
+\[
+  1>Wu+2t^2+tv+(H-v)y
+     \ge Wu+3t^2+(H-t)(Y-t).
+\]
+The gap estimate in \Cref{lem:shortgap} gives
+\(0\le r:=u-t<4\Delta/3\). In terms of \(t\) and \(r\) the last
+expression is
+\[
+  6(t-H/4+r/6)^2+C-\tfrac12-(3H/2-W)r-r^2/6 .
+\]
+Even if we drop the square and take \(r=4\Delta/3\) in the
+remaining terms, we get more than \(1.003\). This contradiction
+proves \(n\le2\).
+\end{proof}
+\subsection{One Piece in a Free Strip}\label{sec:right}
+Suppose just one large piece \((t,v)\) remains after \(S\).
+Go back to base \(W\) and stack all of \(P\) flat against the left
+edge. Even a piece of length one leaves a strip of width \(W-1\)
+on the right. How much of this strip can we keep free after
+placing \(S\)?
+
+By \eqref{eq:SE}, \(XY\le E<(H-u)Y+F-q^2\), so \(X<H-u\)
+since \(F\le e<q^2\). Build the stack from the top, longest first.
+The pieces that reach past \(W-u\) are all in the first
+\(X\) units of height. Thus \(S\) fits flat at the bottom right.
+Put the small pieces below \(P\) at the left in width \(u\) and
+height \(q\). They miss \(S\) since \(2u<W\). Above \(S\) at the
+right we have a free rectangle of width \(W-1\) and height \(H-s\)
+as on the left in \Cref{fig:edge}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=4.63cm,y=4.63cm,font=\small]
+\begin{scope}
+ \panel{.7071}{1.23}{A free strip}
+ \gapbox{1}{.55}{.41421356}{.60470054}
+ \rowpiece{0}{1.13470054}{.85}{.02}{}
+ \rowpiece{0}{.89470054}{.61}{.24}{}
+ \rowpiece{0}{.58470054}{.57}{.31}{\(P\)}
+ \rowpiece{0}{.28470054}{.57}{.30}{}
+ \tailpiece{.86421356}{0}{.55}{.55}{\(S\)}
+ \accentpiece{0}{0}{.03}{.01}{}
+ \node[fill=saffron,text=ochre,inner sep=1pt,rotate=90] at (1.2071,.85235) {\(H-s\)};
+ \dimy{0}{.28470054}{-.067}{\(q\)}
+ \dimx{1}{\Wplot}{-.066}{\(W-1\)}
+ \outline{\Wplot}{\Hplot}
+\end{scope}
+\begin{scope}[shift={(1.775,0)}]
+ \panel{.7071}{1.23}{A wider column}
+ \rowpiece{0}{0}{.02}{.85}{}
+ \rowpiece{.02}{0}{.61}{.24}{}
+ \rowpiece{.02}{.24}{.57}{.31}{\(P\)}
+ \rowpiece{.02}{.55}{.57}{.30}{}
+ \accentpiece{.02}{.85}{.03}{.01}{}
+ \tailpiece{.80421356}{0}{.55}{.55}{\(S\)}
+ \tailpiece{.80421356}{.55}{.30}{.30}{\(30\)}
+ \tailpiece{1.10421356}{.55}{.31}{.31}{\(31\)}
+ \draw[ink,dashed] (.02,.85)--(.02,\Hplot);
+ \draw[ink,thick] (.80421356,0)--(.80421356,\Hplot);
+ \dimx{.02}{.80421356}{-.066}{\(W-A-x\)}
+ \dimx{.80421356}{\Wplot}{-.066}{\(A\)}
+ \outline{\Wplot}{\Hplot}
+\end{scope}
+\end{tikzpicture}
+\caption{When the Two Pieces Will Not Fit One Above the Other}
+\label{fig:edge}
+\fignote{Lengths in hundredths. The standing row consists of
+\(2\times85\), \(24\times61\), \(31\times57\) and \(30\times57\).
+Next come three squares of sides \(55,31,30\) and a \(1\times3\)
+piece. The total area is exactly one in the original units. The
+hatched strip has height less than \(61\). We leave the longest
+piece upright to give the two smaller squares width \(61\) instead.}
+\end{figure}
+
+From \(E\ge XY\),
+\(X>H-s-t\) and \eqref{eq:SE} we get
+\begin{equation}\label{eq:one}
+                 F\ge tv-(s+t-u)Y\ge t(v-Y).
+\end{equation}
+Its long side fits in height \(H-s\). Otherwise \(u>H/2\) and
+\(v-Y>u-\Delta\), giving \(F>\delta(u-\Delta)>e\).
+Thus if \(t\le W-1\) the piece stands in the free strip.
+
+Suppose \(t>W-1\). Then \(u<H/2\), since otherwise \(Y\le\Delta\)
+and \eqref{eq:one} would give
+\(F>(W-1)(W-1-\Delta)>e\). This lets us try one more placement.
+Stand \(P\) on base \(W\), put the small pieces in width \(q\le g\)
+at the bottom right, and stand \(S\) and \((t,v)\) side by side
+at the top right. They use height at most \(u\).
+If this fails, more than \(W-s-t\) of the standing width is
+taller than \(H-u\). We already know that more than \(H-s-t\)
+is taller than \(W-u\). The difference in the two width requirements
+is \(\Delta\). Integrating and using \eqref{eq:SE} gives
+\[
+ E\ge (H-s-t)Y+\Delta(H-2u),\qquad
+ F\ge t(t-Y)+\Delta(H-2u) .
+\]
+The last right side increases for \(t\ge W-1\).
+At \(t=W-1\) its difference from \(F\) is
+\[
+         2(u-1/2)^2+2C-W-11/6>0 .
+\]
+Thus this placement works.
+
+\subsection{Two Pieces Above the Overflow}\label{sec:wider}
+With two large pieces we can run out of height in the free strip
+(\Cref{fig:edge}). We can always find more width. Stand \(S\)
+at the bottom right and stand the two pieces side by side above it.
+This gives a column of width
+\[
+                 A=\max\{s,2a\},\qquad a=(t+k)/2,
+\]
+where the two pieces are \((t,v)\) and \((k,v')\), with \(t\le k\).
+Both long sides are less than \(H-u\). Indeed, if either were at
+least \(H-u\), \eqref{eq:twoheights} would give
+\[
+ F\ge t(2t+u-H)_+ + t(H-u-t)\ge t^2>e .
+\]
+
+It remains to pack \(P\) and the small pieces in width \(W-A\).
+If we turn the row in this width, we need at least \(u\) free for
+the small pieces. Thus the width left standing must be at most
+\(c=W-A-u\). We have \(c>0\), since \(s\le u<W-u\) and
+\[
+             (2a)^2/2\le tv+kv'<1-Wu<(W-u)^2/2 .
+\]
+By \Cref{lem:turn} it would suffice to have \(E\le c^2/2\). This
+can fail. The remedy is to raise the triangle.
+
+Recall the rectangle of width \(H-v\) and height \(y=(Y-t)_+\)
+above \(u\) from the second shelf test (\Cref{fig:twoheights}).
+Raising the reference height to \(u+y\) removes this entire
+rectangle from the area we must bound. The side of the triangle
+shrinks to \(c-y\), which is nonnegative since \(A\le u+t\).
+
+\begin{lemma}[Raising the triangle]\label{lem:wide}
+With two large pieces after \(S\), we have
+\(E_{u+y}<(c-y)^2/2\). Thus \(y<c\) and the row can be turned
+in width \(W-A\) with less than \(c-y\) left standing.
+\end{lemma}
+\begin{proof}
+Otherwise \(E\ge(H-v)y+(c-y)^2/2\). As in \Cref{lem:twoheights},
+a unit increase in \(v\) costs \(t\) and saves only \(y<t\).
+Replace \(v,v'\) by \(t,k\) in the area bound and use
+\(t^2+k^2\ge2a^2\) and \(t\le a\). By \eqref{eq:SE},
+\begin{equation}\label{eq:cap}
+ 1\ge Wu+(s-g)u+2a^2+(H-a)y+(c-y)^2/2 .
+\end{equation}
+
+\proofhead{How wide a column must we pay for?}
+We need width \(2a\) for the pair. For \(S\) we need \(s\), but
+we have already paid for width \(s-g\) at height \(u\).
+The remaining width is \(g=q+\Delta<t+\Delta\le a+\Delta\).
+Thus it suffices to allow the larger of \(2a\) and \(a+\Delta\).
+More precisely, put
+\[
+             m=\max\{a,\Delta\},\qquad d=W-u-(a+m)-y .
+\]
+We have \(d\ge0\), since both \(2a\) and \(2\Delta\) are at most
+\(u+t\) and less than \(W-u\). For \(2\Delta\) use
+\(u+t>\alpha+\delta>2\Delta\).
+Also \(d\le u\), since \(a+y\ge t+y\ge Y\).
+Increasing the column width from \(a+m\) to \(A\), if necessary,
+costs less than \(s-g\) in width, hence less than \((s-g)u\)
+in triangle area. In other words
+\[
+             d^2/2 < (s-g)u+(c-y)^2/2 .
+\]
+
+\proofhead{The remaining triangle.}
+By \eqref{eq:cap} we would now have
+\(Wu+2a^2+(H-a)y+d^2/2<1\). Twice the left side minus two is
+\begin{equation}\label{eq:Q}
+ (W-a+y)(a+y-Y)+2(m-\Delta)y
+       +(W-u-2a-m)^2-2a(m-a).
+\end{equation}
+The first two terms are nonnegative. If \(m=a\) we are done.
+For \(m=\Delta\) the last two terms have nonnegative sum if
+\(3a+\sqrt{2a(\Delta-a)}\le H-(u-a)\). We have
+\[
+ 3a+\sqrt{2a(\Delta-a)}
+ \le \frac{3+\sqrt{11}}2\Delta
+ < H-\Delta-e/\alpha < H-(u-a).
+\]
+For the first inequality take the scalar product of \((3,\sqrt2)\)
+with \((a-\Delta/2,\sqrt{a(\Delta-a)})\), a point on the semicircle
+of radius \(\Delta/2\). For the middle one divide by \(\Delta\).
+Since \(H/\Delta=2+\sqrt6\) and \(2\alpha=H-\Delta\), it reduces
+to \(3+5\sqrt{11}<8\sqrt6\), or \(99<100\) on squaring twice.
+The last follows from \(a\ge t>q\) and \Cref{lem:shortgap}.
+Thus \eqref{eq:Q} is nonnegative in either case, a contradiction.
+\end{proof}
+
+To see why we raised the triangle, return to \Cref{fig:edge}.
+In hundredths, \(u=55\), \(K=61\) and \(c=100W-116\approx25.42\).
+The area of the row above \(55\) is
+\[
+                   2(85-55)+24(61-55)+61(57-55)=326 .
+\]
+The triangle has area only \(c^2/2\approx323.1\). Raising its base by
+\(y=100W-140\approx1.42\) leaves a triangle of side \(24\), with
+area \(288\). The area to be bounded falls to \(326-87y\approx202.3\).
+
+In general the turned pieces have more than width \(u\) available.
+They use height at most \(p\), leaving height \(q\) for the small pieces,
+as on the right of \Cref{fig:edge}. This completes the packing for
+\(p\le H\). When \(p>H\) the stack itself can be too tall.
+% --------------------------------------------------------------------------
+\section{When the Row Needs the Longer Side}\label{sec:long}
+We now have \(p=H+d\) with \(d>0\), so the standing row fits only
+on base \(W\). If we turn all the pieces of \(P\) and stack them,
+the stack will be too tall by \(d\). We can save this height by moving
+pieces from the end of \(P\) to a column on the right, together with
+the first shelf leader. Where do we put the other large pieces,
+some of which may have shared the first shelf?
+
+\begin{figure}[!hb]
+\centering
+\begin{tikzpicture}[x=4.62cm,y=4.62cm,font=\small,>=Latex]
+\begin{scope}
+ \panel{.7071}{1.235}{The first shelf}
+ \rowpiece{0}{0}{.04}{.98}{}
+ \rowpiece{.04}{0}{.39}{.71}{\(1\)}
+ \rowpiece{.43}{0}{.36}{.45}{\(2\)}
+ \accentpiece{.79}{0}{.37}{.45}{\(J\)}
+ \tailpiece{.96421356}{.70470054}{.45}{.45}{\(S\)}
+ \tailpiece{.68421356}{.87470054}{.28}{.28}{\(N_1\)}
+ \draw[rust,thick,dashed] (.42421356,.89470054) rectangle ++(.26,.26)
+       node[midway,text=rust]{\(N_2\)};
+ \draw[rust,densely dashed] (.42421356,.89470054)--(.42421356,.70470054)
+                         (.68421356,.89470054)--(.68421356,.70470054);
+ \draw[ochre,densely dashed] (0,.70470054)--(\Wplot,.70470054);
+ \draw[ochre,line width=.7pt] (.4271,.70735) circle[radius=.047];
+ \node[left,text=ochre] at (0,.70470054) {\(Z\)};
+ \draw[ink,dashed] (\Hplot,0)--(\Hplot,.50);
+ \dimx{0}{\Hplot}{-.069}{\(H\)}
+ \dimx{1.16}{\Wplot}{-.069}{\(g\)}
+ \outline{\Wplot}{\Hplot}
+\end{scope}
+\begin{scope}[shift={(1.78,0)}]
+ \panel{.7071}{1.235}{The two stacks}
+ \gapbox{.04}{.75}{.45}{.40470054}
+ \gapbox{.96421356}{.82}{.45}{.33470054}
+ \rowpiece{0}{0}{.04}{.98}{}
+ \rowpiece{.04}{0}{.71}{.39}{\(1\)}
+ \rowpiece{.04}{.39}{.45}{.36}{\(2\)}
+ \tailpiece{.68421356}{.87470054}{.28}{.28}{\(N_1\)}
+ \tailpiece{.70421356}{.61470054}{.26}{.26}{\(N_2\)}
+ \accentpiece{.96421356}{0}{.45}{.37}{\(J\)}
+ \tailpiece{.96421356}{.37}{.45}{.45}{\(S\)}
+ \draw[ink,dashed] (.04,.98)--(.04,\Hplot);
+ \draw[ink,thick] (.96421356,0)--(.96421356,\Hplot);
+ \draw[ink,thick,->] (.57,.425)--(.57,.71);
+ \draw[lake,thick,->] (.838,.576)--(.838,.419);
+ \dimx{.04}{.96421356}{-.069}{\(Z+a\)}
+ \dimx{.96421356}{\Wplot}{-.069}{\(\ell\)}
+ \outline{\Wplot}{\Hplot}
+\end{scope}
+\end{tikzpicture}
+\caption{Shortening the Bottom Stack and Finding Two Gaps}
+\label{fig:opposed}
+\fignote{The dashed square would fit at the top, but the rule uses the width
+available at the bottom of the shelf. The circle marks where the
+projection of \(N_2\) fails this test. On the right the first, narrowest piece
+stays upright, \(J\) moves to the right column and pieces 1 and 2
+turn. The green squares \(N_1,N_2\) stack down from the top. The
+two small pieces, omitted in both drawings, can go in the hatched gaps.}
+\end{figure}
+
+\Cref{fig:opposed} shows the difficulty and the solution. In
+hundredths, take the nine pieces
+\[
+ 4\times98,\quad 39\times71,\quad 36\times45,\quad 37\times45,
+ \quad 45\times45,\quad 28\times28,\quad 26\times26,
+ \quad 1\times30,\quad 4\times5 .
+\]
+Their area is \(0.9981\) in the original units. With ties in the
+listed order the first four stand in width \(116\), just over
+\(100H\). At the bottom of the first shelf they block width \(43\).
+The three squares need width \(99\) and \(43+99>100W\). A second
+shelf would enter the bottom band, since \(45+26+45>100H\).
+
+We can stack the two smaller squares from the top right of the
+middle column, with pieces 1 and 2 coming up from the bottom left.
+Their combined heights are \(28+26+39+36=129>100H\), yet they fit.
+The longest piece of the bottom stack reaches under both squares,
+but the next piece stops short of them. Moreover, the second gap,
+above piece 2, is just as wide as the right column. We will obtain
+both facts from a single estimate.
+
+\subsection{How Far Apart Must Two Stacks Be?}\label{sec:slide}
+We first isolate the geometry. In a column of width \(Z\) and height
+\(H\), stack some pieces from the bottom left, widest first. Stack
+others from the top right, again widest first. Write \(k_i\) and
+\(v_i\) for the width and height of piece \(i\) from the top.
+Assume \(k_i\le Z\). In this trial placement the stacks may overlap or be too tall, and
+the lower pieces may extend past the right edge.
+
+At distance \(y\) from the right edge write \(P(y)\) and \(N(y)\)
+for the heights of the bottom and top stacks on this vertical line.
+For example \(N(y)=\sum_{k_i>y}v_i\). Mark every line meeting the
+upper stack on which the two heights add to at least \(H\).
+Let \(t\) be the total width of the marks, so
+\begin{equation}\label{eq:marks}
+ \mathcal M=\{0<y<Z:N(y)>0,\ P(y)+N(y)\ge H\},\qquad t=|\mathcal M|.
+\end{equation}
+The marks may form several intervals. Only their total width matters.
+
+\begin{lemma}[Sliding the stacks]\label{lem:slide}
+Widen the column to \(Z+a\). Retain any subsequence of the lower
+pieces that fits at the bottom left in its original order.
+If \(a>t\) and each \(k_i>t\), the entire upper stack fits at
+the top right.
+\end{lemma}
+\begin{proof}
+Suppose the placement fails at upper piece \(i\), and write
+\(V_i=v_1+\cdots+v_i\). Either \(V_i>H\), or the retained lower pieces
+extending past \(Z+a-k_i\) have total height greater than \(H-V_i\).
+Indeed they form an initial segment of the lower stack.
+
+Now look back at the original column. Every line with
+\[
+                         \max\{0,k_i-a\}<y<k_i
+\]
+meets all of the first \(i\) upper pieces. It also meets every
+blocking piece below, since \(Z-y<Z+a-k_i\). So this whole interval
+was marked (\Cref{fig:slide}). Its length \(\min\{a,k_i\}\) is
+greater than \(t\), a contradiction.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=5.06cm,y=5.06cm,font=\small,>=Latex]
+\foreach \shiftx/\wdcol/\name in {0/.72/Before sliding,1.37/.83/After sliding}{
+ \begin{scope}[shift={(\shiftx,0)}]
+  \panel{.5*\wdcol}{1.16}{\name}
+  \rowpiece{0}{0}{.64}{.30}{}
+  \rowpiece{0}{.30}{.52}{.27}{}
+  \rowpiece{0}{.57}{.34}{.33}{}
+  \tailpiece{\wdcol-.28}{.74}{.28}{.28}{\(N_1\)}
+  \tailpiece{\wdcol-.25}{.45}{.25}{.29}{\(N_2\)}
+  \outline{\wdcol}{1.02}
+ \end{scope}
+}
+\fill[ochre,opacity=.17] (.47,0) rectangle (.52,1.02);
+\fill[ochre] (.47,.45) rectangle (.52,.57);
+\draw[ochre,dashed] (.47,0)--(.47,1.05) (.52,0)--(.52,1.05);
+\draw[ochre,->] (.38,1.054)--(.47,1.054);
+\draw[ochre,<-] (.52,1.054)--(.61,1.054);
+\node[text=ochre] at (.495,1.087) {\(t\)};
+\dimx{0}{.72}{-.068}{\(Z\)}
+\dimy{0}{1.02}{-.075}{\(H\)}
+\draw[->,lake,thick] (.81,.54)--(1.28,.54) node[midway,above]{\(a>t\)};
+\begin{scope}[shift={(1.37,0)}]
+ \dimx{0}{.83}{-.068}{\(Z+a\)}
+ \draw[steel,densely dashed] (.72,0)--(.72,.45) (.72,1.02)--(.72,1.08);
+ \draw[|-|,steel] (.72,1.056)--(.83,1.056)
+           node[midway,above,text=ink,inner sep=.8pt]{\(a\)};
+ \draw[steel,densely dashed] (.52,.57)--(.52,.65) (.58,.45)--(.58,.34);
+\end{scope}
+\end{tikzpicture}
+\caption{The Width of the Marks Bounds the Slide}
+\label{fig:slide}
+\fignote{The dark rectangle is the overlap, and the shaded band
+consists of the lines through it. A slide longer than the total width
+of the shaded bands clears every upper piece wider than that total.}
+\end{figure}
+\subsection{What the First Shelf Leaves Us}\label{sec:longsetup}
+Return to the failed shelf test on base \(W\). Recall that \(g=W-p\),
+that \(s,u\) are the short and long sides of \(S\), and that the first
+leader has height \(h\) and width \(w\). Put
+\[
+         d=p-H,\qquad g=\Delta-d,\qquad Z=H-h,\qquad Y=Z-u .
+\]
+The bottom of the first shelf is at height \(Z\). We will use this
+same length as the \emph{width} of the trial column in \Cref{lem:slide}.
+First we sharpen the bound \(\eta_W\le e\) from
+\eqref{eq:smalltarget}. The two lengths we need to compare with
+\(\lambda\) are the gap width \(g\) and the excess of the first
+height \(h\) over \(\Delta\).
+
+\begin{lemma}[The two lengths]\label{lem:longlambda}
+We have \(Y>0\), \(2d<\Delta\) and \(\eta_W\le g^2/2\).
+For \(z=u-h\), the positive number \(\lambda\) defined by
+\(\lambda^2=\eta_W-(u-w)g\) satisfies
+\begin{equation}\label{eq:lamest}
+                  \sqrt2\,\lambda\le g-z,\qquad
+                  \lambda\le h-\Delta .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Put \(m=(u+h)/2\) and \(f(m)=e-3(m-W/3)^2\).
+Keeping the terms discarded in \Cref{sec:base}, we have
+\begin{equation}\label{eq:longeta}
+             0<\eta_W=f(m)-z^2/4-du-h(w-h).
+\end{equation}
+The larger root of \(f\) is \(H/2\), so \(Y=H-2m>0\).
+Also \(u\ge h>\Delta\) by \eqref{eq:large}, giving
+\(\eta_W\le e-d\Delta\le g^2/2\).
+
+Since \(s>g\), \eqref{eq:save} gives
+\begin{equation}\label{eq:longlambda}
+ 0<\lambda^2
+  = f(m)-z^2/4-\Delta z-dh-(h-g)(w-h)
+  \le e-\Delta(z+d).
+\end{equation}
+Thus \(z+d<\Delta/2\), and completing the square gives
+\(2\lambda^2\le(\Delta-z-d)^2=(g-z)^2\).
+For the second bound use the identity
+\[
+        (m-\Delta)^2-f(m)=4\bigl(m-(W+\Delta)/4\bigr)^2.
+\]
+Substituting \(m=h+z/2\) in \eqref{eq:longlambda} now gives
+\(\lambda^2\le(h-\Delta)^2+(h-2\Delta)z\).
+This suffices when \(h\le2\Delta\). For larger \(h\) the first
+bound suffices.
+\end{proof}
+
+The small pieces are now those with short side at most \(g\).
+We can apply \Cref{lem:gap} with \(b=g\). Indeed
+\eqref{eq:lamest} gives \(\sqrt2\,\lambda\le g\)
+and \(g+\lambda\le h\le u\). If we can place the indicated selection
+of area at least \(\lambda^2\) in the gap, we finish by repeating
+the shelf test, since \(\lambda^2\ge\eta_W-(u-w)s\).
+Otherwise the small pieces fit in two boxes of width \(u\) and
+heights \(g/2,g\). Unlike on the shorter base, we have no guarantee
+that the two groups together fit in the gap. We will find room for
+both boxes.
+
+Let \(X\) and \(E\) denote the width and area of the part of the
+standing row above \(Z\), so
+\[
+          X=\sum_{i\in P:\,l_i>Z}s_i,\qquad
+          E=\sum_{i\in P}s_i(l_i-Z)_+ .
+\]
+We have \(X<H\), since otherwise these pieces and the first leader
+would have area greater than
+\[
+             HZ+hw=1+(h-H/2)^2+h(w-h)\ge1 .
+\]
+
+\proofhead{If the first leader fails.}
+Here \(X>W-w\). The area of the row above \(u\) is at least
+\(XY+E\), with \(XY>(W-u)Y\). By \eqref{eq:eta}, \(E\) plus
+the area of all pieces of \(Q\) other than the leader is less
+than \(\eta_W\le g^2/2\). Thus every one of those pieces is small,
+the leader is \(S\) and \(\eta_W=\lambda^2\).
+
+In this case we need only turn the pieces taller than \(Z\).
+Apply \Cref{lem:turn} to them with width \(W-u=Z+\Delta-z\)
+and reference height \(Z\). By \eqref{eq:lamest},
+\(2E<2\lambda^2\le(\Delta-z)^2\), and their stack fits in height
+since \(X<H\). In the column of width \(u\) on the right put \(S\)
+flat at the bottom. Above \(S\) the other pieces of \(P\) stand
+in width \(p-X<u-g\) and height \(Z\). This leaves width \(g\)
+and height \(Z>u\) for the small pieces. They have area below
+\(\lambda^2\) and fit by \Cref{lem:gap}.
+
+\subsection{Room for the Slide and the Small Pieces}\label{sec:suffices}
+From now on the first leader fits. Let \(J\) be the first piece
+of \(P\) that takes the standing width past \(H\). Its long side
+\(\ell\) is at most \(Z\), since \(X<H\), and at least \(u\).
+Reserve a right column of width \(\ell\) as in \Cref{fig:opposed}.
+Write
+\begin{equation}\label{eq:brc}
+ r=\ell-u,\qquad b=Z-\ell=Y-r,\qquad
+ c=W-\ell-Z=\Delta-z-r .
+\end{equation}
+Thus \(r\) is the extra width of the right column over \(u\),
+and \(c\) is what we have left after allowing \(Z\) for the middle
+column. We still have to show that \(c\) is positive.
+
+The pieces of \(Q\) other than the leader and the small pieces form
+the upper stack. List them as \(N_i=(k_i,v_i)\) in decreasing order
+of \(k_i\), so \(g<k_i\le v_i\le u\). Use \emph{all} of \(P\)
+for the trial bottom stack. The heights in \eqref{eq:marks} are
+\begin{equation}\label{eq:profiles}
+          P(y)=\sum_{i\in P:\, l_i>Z-y}s_i,\qquad
+          N(y)=\sum_{i:\, k_i>y}v_i .
+\end{equation}
+Take \(t=0\) if there is no upper stack. Otherwise
+\begin{equation}\label{eq:lastband}
+                         k_1\le b+t .
+\end{equation}
+Indeed \(P(y)>H\) for \(y>b\), since the entire row through \(J\)
+contributes. Thus every line in \((b,k_1)\) is marked.
+
+\begin{lemma}[Room for the slide]\label{lem:room}
+The packing can be completed if
+\begin{equation}\label{eq:room}
+                c>0,\qquad t<g,\qquad E+t^2\le c^2/2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+We use the column on the right to shorten the lower stack.
+Starting with \(J\), the remaining part of \(P\) has total short
+width at least \(d\) and every long side is at most \(\ell\).
+Choose from this part pieces whose short sides sum to some
+\(j\in[d,\ell]\). If there is a single piece of short side at
+least \(d\), take it. Otherwise take pieces until first reaching
+\(d\). Then \(j<2d<\Delta<\ell\).
+Stack the chosen pieces and the first leader flat in the right
+column. They take height \(j+h\le\ell+h\le H\).
+
+Apply \Cref{lem:turn} to \(P\) in width \(W-\ell=Z+c\), with
+reference height \(Z\). By \eqref{eq:room} we stop at some
+\(x<c\), and all pieces left standing are taller than \(Z\).
+In particular none has been chosen for the right column.
+Put \(a=c-x\). The standing pieces have used at least
+\((c^2-a^2)/2\) of \(E\). Thus the area of a square of side \(t\)
+is at most the area of the remaining triangle,
+\begin{equation}\label{eq:square}
+                 t^2\le a^2/2,\qquad\text{so}\qquad t<a .
+\end{equation}
+
+The middle column has width \(Z+a\). Stack the remaining pieces
+of \(P\) flat from the bottom left in their original order.
+They fit across the column by the turning rule, and use height
+\(p-j-x\le H\). Since every \(k_i>g>t\), \Cref{lem:slide} puts
+the upper stack at the top right.
+
+The same inequality \eqref{eq:square} gives us the second gap. The upper stack
+has width at most \(b+t<b+a\) by \eqref{eq:lastband}, so there is
+width at least \(Z+a-(b+a)=\ell\) free to its left. This is also
+true if the upper stack is empty. We now have two gaps of width
+\(\ell\ge u\), one above the lower stack and one above the first
+leader in the right column. Their heights add to
+\[
+             (j+x-d)+(Z-j)=Z+x-d>2g,
+\]
+since \(Z>H/2>2\Delta\) and \(g=\Delta-d\).
+If the smaller height is at least \(g/2\), use one gap for each group
+of small pieces. Otherwise the larger gap has height greater than
+\(3g/2\) and takes both groups.
+\end{proof}
+
+We never had to divide the free space evenly. Moving more pieces
+to the right takes height from one gap and adds exactly the same
+height to the other.
+
+\proofhead{The marks in \Cref{fig:opposed}.}
+Again measure lengths in hundredths. We have \(Z\approx70.47\),
+\(\ell=45\) and \(b\approx25.47\). Before \(b\) the bottom stack
+contributes \(43\), and even both upper squares add only \(54\).
+After \(b\) the bottom stack contributes \(116\) by itself. Thus
+the marks run from \(b\) to \(28\), giving \(t\approx2.53\).
+The piece of length \(98\) will not fit across \(100W-45\), so we
+leave it standing. This costs \(x=4\) and leaves a slide of
+\(a=100W-45-Z-4\approx21.95\). The actual slide can be much longer
+than the one needed to clear the marks.
+\subsection{Counting the Marked Lines in the Failed Packing}\label{sec:budget}
+It remains to prove \eqref{eq:room}. On a marked line the two
+stacks contribute at least \(H\). The shelf bound counted only
+\(W-u\). The difference is \(u-\Delta\), which by
+\Cref{lem:longlambda} is at least \(\lambda\). If we could make
+this comparison on every marked line, we would have at least
+\(\lambda t\) in addition to what the shelf bound counted.
+
+Why should these two counts be comparable? A vertical line at
+distance \(y\) from the right of the trial column corresponds to
+a horizontal line at depth \(y\) below the first shelf
+(\Cref{fig:rotate}). The height \(P(y)\) in \eqref{eq:profiles}
+is exactly the width of the standing row at height \(Z-y\).
+Each \(N_i\) used to lie flat, with width \(v_i\) and height
+\(k_i\). If we line up their tops at \(Z\), their total width at
+the same depth is \(N(y)\).
+
+There is one difficulty. The shelf bound might already have used
+the width of an \(N_i\) farther down. If all the \(N_i\) belong
+to the first block, lining them up at \(Z\) preserves every bit
+of their area counted by that bound. Indeed the first interval
+starts at \(Z\) and is no deeper than the shortest piece in the
+block. We show that this is just what happens.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=4.19cm,y=4.19cm,font=\small,>=Latex]
+\begin{scope}
+ \panel{.87}{1.286}{Measuring widths}
+ \rowpiece{0}{0}{.04}{.98}{}
+ \rowpiece{.04}{0}{.39}{.71}{\(1\)}
+ \rowpiece{.43}{0}{.36}{.45}{\(2\)}
+ \accentpiece{.79}{0}{.37}{.45}{\(J\)}
+ \tailpiece{1.26}{.42470054}{.28}{.28}{}
+ \tailpiece{1.54}{.44470054}{.26}{.26}{}
+ \node[above,text=lake] at (1.40,.70470054) {\(N_1\)};
+ \node[above,text=lake] at (1.67,.70470054) {\(N_2\)};
+ \fill[ochre,opacity=.22] (0,.42470054) rectangle (1.80,.45);
+ \draw[ochre,densely dashed,thin] (0,.42470054)--(1.8,.42470054)
+        (0,.45)--(1.8,.45);
+ \draw[ink,densely dashed] (0,.70470054)--(1.80,.70470054);
+ \draw[steel,densely dashed] (.43,.57470054)--(1.26,.57470054);
+ \draw[ink,very thick] (0,.57470054)--(.43,.57470054);
+ \draw[lake,very thick] (1.26,.57470054)--(1.80,.57470054);
+ \node[above,text=ink,inner sep=1.4pt] at (.221,.57470054) {\(P(y)\)};
+ \node[above,fill=mint,text=lake,inner sep=1pt,yshift=1pt] at (1.53,.57470054) {\(N(y)\)};
+ \node[anchor=east,text=ink] at (0,.70470054) {\(Z\)};
+ \node[anchor=east,text=ink] at (0,.45) {\(u\)};
+ \draw[|-|,steel] (.846,.57470054)--(.846,.70470054)
+          node[midway,right,text=ink] {\(y\)};
+ \dimx{0}{1.16}{-.075}{\(p\)}
+\end{scope}
+\begin{scope}[shift={(2.345,0)}]
+ \panel{.43}{1.286}{Measuring heights}
+ \rowpiece{0}{0}{.98}{.04}{}
+ \rowpiece{0}{.04}{.71}{.39}{}
+ \node[text=ink] at (.18,.235) {\(1\)};
+ \rowpiece{0}{.43}{.45}{.36}{\(2\)}
+ \accentpiece{0}{.79}{.45}{.37}{\(J\)}
+ \tailpiece{.42470054}{.87470054}{.28}{.28}{}
+ \tailpiece{.44470054}{.61470054}{.26}{.26}{}
+ \node[right,text=lake] at (.71,1.005) {\(N_1\)};
+ \node[right,text=lake] at (.71,.741) {\(N_2\)};
+ \draw[ink,densely dashed] (.70470054,0)--(.70470054,\Hplot)
+                            (0,\Hplot)--(.70470054,\Hplot);
+ \fill[ochre,opacity=.28] (.42470054,0) rectangle (.45,\Hplot);
+ \draw[ochre,densely dashed,thin] (.42470054,0)--(.42470054,1.204)
+                           (.45,0)--(.45,1.204);
+ \draw[ochre,->] (.285,1.193)--(.42470054,1.193);
+ \draw[ochre,<-] (.45,1.193)--(.59,1.193);
+ \node[anchor=south,inner sep=1pt,text=ochre] at (.437,1.196) {\(t\)};
+ \draw[ink,very thick] (.57470054,0)--(.57470054,.43);
+ \draw[steel,densely dashed] (.57470054,.43)--(.57470054,.61470054);
+ \draw[lake,very thick] (.57470054,.61470054)--(.57470054,\Hplot);
+ \node[rotate=90,above,text=ink,inner sep=1.4pt] at (.57470054,.235) {\(P(y)\)};
+ \node[rotate=90,above,text=lake,fill=mint,inner sep=1pt,xshift=-1pt] at (.57470054,.8747) {\(N(y)\)};
+ \dimx{0}{.70470054}{-.075}{\(Z\)}
+ \draw[|-|,steel] (.57470054,.513)--(.70470054,.513)
+             node[midway,right,xshift=8pt,text=ink] {\(y\)};
+ \dimy{0}{\Hplot}{-.087}{\(H\)}
+\end{scope}
+\end{tikzpicture}
+\caption{The Same Line in the Two Area Counts}
+\label{fig:rotate}
+\fignote{The pieces are from \Cref{fig:opposed}. On the left we line
+up the tops of \(N_1,N_2\) at \(Z\) to count their areas. On the
+right we form the trial stacks, before leaving any piece upright or
+moving \(J\). At \(y=13\) in hundredths, the two contributions are
+\(43\) and \(54\) in both drawings. The narrow shaded bands show
+the marked lines.}
+\end{figure}
+
+\begin{lemma}[The first block]\label{lem:firstblock}
+Every \(N_i\) belongs to the first block of the failed shelf test.
+\end{lemma}
+\begin{proof}
+The first block includes the second leader. If an \(N_i\) comes
+later, the second leader has height \(k_*>g\), by the order on the
+shelves. If this leader fails, the unused \(N_i\) has area greater
+than \(g^2>\eta_W\), impossible by \Cref{lem:shelf}.
+
+If the second leader fits, the next large piece is in the second
+block, either on that shelf or starting the third. At most \(Y-k_*\)
+of its height was counted in \eqref{eq:interval}. Since both its
+sides exceed \(g\), it has more than \(g(2g-Y)\) of its area
+uncounted. This again exceeds \(\eta_W\). Indeed, with \(m,f\)
+as in \eqref{eq:longeta} we have \(Y=H-2m\) and
+\[
+ g(2g-Y)-\eta_W
+ \ \ge\ (\Delta-d)(2\Delta-2d-H+2m)-f(m)+dm
+ \ \ge\ \frac{60C-97}{69}>0 .
+\]
+The minimum in the last inequality follows by completing the square
+first in \(m\), with minimum at \(H/3+d/6\), then in \(d\), with
+minimum at \((24W-28H)/23\).
+\end{proof}
+
+\begin{lemma}[Cost of the marks]\label{lem:budget}
+If the upper stack is nonempty, then
+\begin{equation}\label{eq:budget}
+                  E+(u-\Delta)r+\lambda t\le\lambda^2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+At depth \(y\) below the first shelf, count \(P(y)\) for
+\(0<y<Y\) and \(N(y)\) in full. Add the widths of the small pieces
+in the block active at this depth, if there is one. That is, use
+the block whose interval in \eqref{eq:interval} contains \(h+y\).
+Call the sum \(U(y)\). We stopped counting \(P(y)\) at \(Y\) because
+the rest belongs to the bottom band. In \Cref{fig:rotate}, for
+example, \(b=Y\) and \emph{all} the marks lie past \(Y\). There
+we count \(N(y)\) alone, since the contribution of \(P(y)\) is
+already in \(pu\). Thus
+\begin{equation}\label{eq:int}
+       E+\int_0^\infty U(y)\,dy
+             \le 1-pu-wh=(W-u)Y+\eta_W .
+\end{equation}
+
+First set aside \(u-w\) units of width on \((0,g)\), accounting
+for the difference between \(\eta_W\) and \(\lambda^2\).
+We claim that what remains of \(U(y)\) is at least
+\begin{equation}\label{eq:rates}
+ \begin{cases}
+     W-u & 0<y<b,\\
+     H   & b<y<Y,\\
+     0   & y>Y,
+ \end{cases}
+ \qquad\text{plus }\lambda\text{ on every marked line.}
+\end{equation}
+As usual we can ignore endpoints.
+
+\proofhead{Before \(b\).}
+The shelf bound gives \(W-u\). In the first block it gives
+\(W-w\), since all the \(N_i\) belong to that block by
+\Cref{lem:firstblock} and each contributes its full width throughout
+the interval. Later, the row and the remaining blocks give \(W-u\)
+without using \(N(y)\). If \(y<g\), we then have \(N(y)>g\ge u-w\)
+to spare. So we can set aside the required width in either case.
+
+On a marked line before \(b\), we have
+\(U(y)\ge P(y)+N(y)\ge H\). Even over the larger rate \(W-w\),
+this leaves \(w-\Delta\ge h-\Delta\ge\lambda\)
+by \eqref{eq:lamest}.
+
+\proofhead{After \(b\).}
+Up to \(Y\) the row alone supplies more than \(H\), since the
+pieces through \(J\) all count. On \((0,g)\) and on every marked
+line we have
+\[
+                      N(y)>g\ge u-w+\lambda
+\]
+by \eqref{eq:lamest} and \(u-w\le z\). Thus \(N(y)\) alone
+covers both additions, even where they coincide and even at depths
+past \(Y\).
+
+Integrating \eqref{eq:rates} gives
+\[
+ \int_0^\infty U(y)\,dy
+    \ge (u-w)g+(W-u)b+H(Y-b)+\lambda t .
+\]
+Since \(Y-b=r\) and \(H-(W-u)=u-\Delta\), subtracting this from
+the allowance in \eqref{eq:int} gives \eqref{eq:budget}.
+\end{proof}
+
+\subsection{A Square and a Triangle}\label{sec:compare}
+Suppose first that the upper stack is nonempty. We can now see
+why the area \(\lambda^2\) gives the right length for the slide.
+Since \(u-\Delta\ge\lambda\), \eqref{eq:budget} gives
+\begin{equation}\label{eq:rplust}
+                    r+t\le\lambda .
+\end{equation}
+In particular \(t<g\) by \eqref{eq:lamest}. Also
+\(c=\Delta-z-r>0\) by \eqref{eq:brc}, since
+\(r\le\lambda<g-z\).
+To prove \eqref{eq:room} we still have to compare the area of a
+square of side \(t\) with that of the triangle of side \(c\).
+
+The natural length in the shelf bound is \(u\), the longest side
+after the standing row. In the triangle it is \(\ell\), the side
+that sets the width of the right column. To compare the two bounds
+we need only change \(u\) to \(\ell\) in a single product. Write
+\[
+                 A(v)=1-(W-v)Z-v^2-w(h-g) .
+\]
+Expanding \(\eta_W-(u-w)g\) gives \(A(u)=\lambda^2\).
+The terms involving \(v\) combine to \(v(Z-v)\), so
+\(A(u)-A(\ell)=(u-b)r\). By \eqref{eq:rplust} and \eqref{eq:budget},
+\begin{align}
+ E+t^2
+ &\le E+(\lambda-r)t\le A(u)-(u-\Delta)r-rt \notag\\
+ &= A(\ell)+(\Delta-b-t)r
+ \ \le\ A(\ell)+dr .
+ \label{eq:change}
+\end{align}
+The last inequality uses \(b+t\ge k_1>g=\Delta-d\).
+This is where it helps to have marked \emph{all} the lines before
+removing pieces from the lower stack.
+
+Now \(W-\ell-Z=c\). Completing two squares gives
+\begin{equation}\label{eq:identity}
+ \frac{c^2}{2}-A(\ell)
+    =\frac32\left[\left(\ell-\frac W3\right)^2
+                   +\left(h-\frac W3\right)^2\right]
+       +dh+(h-g)(w-h) .
+\end{equation}
+Since \(r\le\lambda<h\), the term \(dh\) in \eqref{eq:identity}
+alone covers the \(dr\) in \eqref{eq:change}. This proves \eqref{eq:room}, so
+\Cref{lem:room} finishes the packing.
+
+\proofhead{If the upper stack is empty.}
+Here the first leader must be \(S\), so \(w=u\) and
+\(\eta_W=\lambda^2\). The first leader fits. If the small pieces
+have area at most \(\lambda^2\), they all fit in the gap below it by
+\Cref{lem:gap}. Otherwise put the larger of the two groups by area
+in the gap and repeat the shelf test. We have removed more than
+\(\lambda^2/2\). If the shelves still fail, the row alone supplies
+\(H\) in place of \(W-u\) on \((b,Y)\), just as in the proof of
+\Cref{lem:budget}. Thus
+\[
+             E+(u-\Delta)r<\lambda^2/2 .
+\]
+It follows that \(r<\lambda/2\), \(c>\lambda-r>0\) and
+\[
+                   2E<\lambda^2-2\lambda r\le(\lambda-r)^2<c^2 .
+\]
+This is \eqref{eq:room} with \(t=0\). We can again use
+\Cref{lem:room}, placing both small groups afresh. This completes
+the construction for finite families. The reduction in
+\Cref{sec:lower} extends it to infinite families. Together with
+\Cref{prop:lower}, this proves \Cref{thm:main,thm:tests}.
+% --------------------------------------------------------------------------
+\section{Constructing a Packing}\label{sec:algorithm}
+The proof already gives an \(O(n\log n)\) algorithm for \(n\)
+rectangles. We count arithmetic operations and comparisons on real
+numbers at unit cost. Sort by long side to find the standing row \(P\) and
+the overflow \(S\). Choose the base according to the width of \(P\)
+and sort the remaining pieces by short side for the shelf test.
+As the shelves descend, the number of standing pieces reaching above
+their bottoms can only increase. A single scan of \(P\) gives every
+available shelf width. The test takes linear time after sorting, as
+does the turning rule.
+
+For the gap two scans suffice to select pieces by \Cref{lem:gap}. In
+\Cref{sec:short} we try the two orientations in \Cref{sec:onet}
+and the placements for at most two pieces after \(S\).
+In \Cref{sec:long}, finding \(J\), choosing
+the pieces for the right column and building the two stacks each
+take a scan. Much of the proof plays no part in the algorithm.
+For instance we never have to find the marks in \Cref{fig:slide} to
+construct the packing in \Cref{fig:opposed}.
+
+Can we avoid sorting? There are two obstacles. The shelf heights
+may be arbitrarily small, and the standing row may have arbitrarily
+many steps. We will round the shelf heights when we can afford it,
+and find a place to turn the standing row by comparing areas.
+\subsection{How Much Rounding Can the Gap Absorb?}\label{sec:round}
+Two equal squares of total area one use the full width \(W\).
+We cannot simply enlarge the pieces and apply the theorem to
+the new list. We will round only in two operations for which
+the proof leaves some slack.
+
+Choose the base \(B\) as in \Cref{sec:base}, and call the gap
+width \(b=B-p\). Even before we run the test, its target area
+\(\eta_B\) satisfies
+\begin{equation}\label{eq:margin}
+                   2\eta_B+u^2/8<bu-1/100 .
+\end{equation}
+When \(\eta_B>0\), the strip bound \eqref{eq:strip} puts pieces
+of total area \(\eta_B\) in the gap with room to spare. The
+difficulty in \Cref{lem:gap} was that the last piece could take us
+well past this target. A sufficiently thin piece cannot do that.
+
+To check \eqref{eq:margin}, use \(w\ge h\) in \eqref{eq:eta}.
+On base \(H\) use \(g<h\) and \(b=g-\Delta\), and on base \(W\)
+use \(b=g<\Delta\). This gives
+\begin{align*}
+ 2\eta_B+u^2/8-bu
+ &\le 2(1-C)+(W+H)u-15u^2/8
+     +\begin{cases}
+         2h(H-u/2-h), & B=H,\\
+         2h(W-u-h),   & B=W .
+       \end{cases}
+\end{align*}
+Maximizing first over \(h\) and then over \(u\) gives \(3-13C/7\)
+and \(107/33-2C\), respectively, both less than \(-1/100\).
+
+Put \(\varepsilon=1/1000\). Call a piece of \(Q\) \emph{thin} if its
+short side is at most \(\varepsilon\). There are at most
+\(1/\varepsilon^2\) other pieces in \(Q\). Here are the two rounded
+operations we will use.
+
+\proofhead{Shelf test.}
+Round each standing height up to the next strictly larger multiple
+of \(\varepsilon/(2n)\), capped at one. Round the heights of the flat
+pieces up on the same grid, capped at the first height \(h\), keeping
+the same leader. Widths do not change, and the area increases by at
+most \(\varepsilon\). Thus the test works whenever we have removed
+area at least \(\eta_B+\varepsilon\) without removing the first leader.
+Indeed the right side of \eqref{eq:shelf} has not changed. Sorting the
+two lists into \(O(n)\) buckets takes linear time with the floor
+operation. Once packed, shrink each piece back in place.
+
+\proofhead{Strip.}
+To use \eqref{eq:strip}, round the short sides up on the same grid,
+capped at \(u\). Increase the long side if necessary to keep it at
+least as long. Even if both sides increase, the area added is
+at most \(\varepsilon\), since both new sides are at most one.
+Thus we can use the strip bound with \(R+\varepsilon\) in place of
+\(R\), again in linear time. In particular \eqref{eq:margin} lets us
+put any selection of area at most \(\eta_B+2\varepsilon\) in the gap,
+since \(2(3\varepsilon)<1/100\).
+
+With just arithmetic and comparisons, start the grid at
+\(\varepsilon/(8n)\) and multiply by \(1+\varepsilon/8\) at
+each step. Take enough points to reach or exceed one. Round each
+height up to the first point at or above it, with the same caps.
+Binary search among \(O(\log n)\) points takes \(O(\log\log n)\)
+time per side. The area increase is again at most \(\varepsilon\).
+Each side \(v\) increases by at most \(\varepsilon v/8+\varepsilon/(8n)\).
+Multiply the two bounds on the new sides and sum, using total area
+at most one and sum of side lengths at most \(2n\).
+\subsection{Finding the Turn Without Sorting}\label{sec:lineturn}
+There may be arbitrarily many pieces in \(P\), even among those
+whose long sides are close to one. Suppose the whole row does
+not fit. To find \(S\), split the pieces about a median long side
+into those longer, equal and shorter. If the longer pieces alone
+exceed the available width, continue with them. Otherwise subtract
+their total width and scan the ties in order. Either we find \(S\)
+or we continue with the shorter pieces in the width left over.
+Each step at least halves the list, so linear-time selection
+\citep{BFPRT} gives linear time in all. The same procedure finds
+\(J\) in \Cref{sec:long}.
+
+The less obvious cut is where to stop leaving pieces upright.
+Stopping late may still let us turn the rest, but we need the area
+bound in \Cref{lem:turn} as well. In the two-stack packing this is
+what guarantees room for the slide.
+
+\begin{lemma}\label{lem:lineturn}
+In \Cref{lem:turn}, suppose \(E_m\le c^2/2\). In linear time we can
+leave a prefix of width \(x<c\) standing so that its pieces are taller
+than \(m\), every remaining piece fits across \(L-x\) and
+\eqref{eq:triangle} holds.
+\end{lemma}
+\begin{proof}
+For \(0<z<c\) let \(T(z)\) be the total width of pieces taller than
+\(L-z\). If we reserve width \(z\) for these pieces, they fit
+standing whenever \(T(z)\le z\). To find a cut that also gives
+\eqref{eq:triangle}, compare the areas under this step function
+and the diagonal. Put
+\[
+              F(z)=\int_0^z T(v)\,dv-z^2/2 .
+\]
+We have \(F(0)=0\) and \(F(c)\le0\). Indeed piece \(i\) contributes
+\(s_i\min\{c,(l_i-m)_+\}\) to the integral up to \(c\), so the sum
+is at most \(E_m\). Starting from \((0,c)\), find an interval
+\((a,b)\) on which \(T\) is constant, with \(F(a)\ge0\ge F(b)\).
+To do this, evaluate \(F\)
+at a median of the breakpoints \(L-l_i\) strictly inside the
+current interval. Keep a half with the required signs at its ends.
+Each evaluation takes one scan of the remaining list. Breakpoints
+at or to the right of the interval contribute nothing. For each
+breakpoint \(v\) at or to its left the contribution to the integral
+at \(z\) is \(s_i(z-\max\{v,0\})\). These contributions together
+require storing just two sums. This again takes linear time.
+
+Let \(x\) be the constant value of \(T\) on this interval.
+Since \(F(b)\le F(a)\), we have \(x(b-a)\le (b^2-a^2)/2\),
+so \(x\le(a+b)/2<c\). Leave the pieces counted at the midpoint
+standing. They are taller than \(L-(a+b)/2>m\), and all others
+fit across \(L-(a+b)/2\le L-x\).
+Finally \(F(a)\ge0\) and monotonicity of \(T\) give
+\[
+ E_m\ge a^2/2+(c-a)x=cx-x^2/2+(a-x)^2/2 .
+\]
+This is the bound we need.
+\end{proof}
+\subsection{When to Use the Rounded Tests}\label{sec:trials}
+We now combine the two shortcuts. We will only use a failed test
+as evidence about the pieces when that test is exact.
+
+\begin{proposition}\label{prop:fast}
+For \(n\) unsorted rectangles we can construct a packing in the
+\(W\)-by-\(H\) box in \(O(n\log\log n)\) arithmetic operations and
+comparisons and \(O(n)\) space. With a constant-time floor operation
+on \([0,2000n]\), the running time is \(O(n)\).
+\end{proposition}
+
+\begin{proof}
+If \(\eta_B+\varepsilon\le0\), the rounded shelf test works at once.
+Otherwise \(bu>1/100-2\varepsilon\) by \eqref{eq:margin}, so \(b\)
+exceeds \(\varepsilon\). Every thin piece is small, and neither
+\(S\) nor the leader is thin.
+
+\proofhead{One rule for all the flat shelf tests.}
+Start with the selection for the gap, empty on the first test.
+If its area is below \(\eta_B+\varepsilon\), add thin pieces in
+any order until we reach this target or run out. Whenever we add
+a piece the new total is at most \(\eta_B+2\varepsilon\), so the
+rounded strip puts the selection in the gap.
+
+If we reach the target, the rounded shelf test succeeds on the rest.
+Otherwise every thin piece is in the gap. We can test the remaining
+pieces of \(Q\) exactly, since there are at most \(1/\varepsilon^2\)
+of them. Thus every failure we use in the proof comes from an
+\emph{exact} test.
+
+If the first test fails, put the thin pieces back on the list.
+We have the same \(P,S,h,w\), and the failed test included every
+large piece. Thus the bounds on \(\eta_B\) and \(\lambda^2\) still
+hold. In \Cref{sec:budget} use the blocks of this exact test. The
+omitted pieces only reduce the area counted in \eqref{eq:int}.
+On later tests we have put at least as much area in the gap as
+the proof requires. This includes the test with the larger group
+in \Cref{sec:compare} when the upper stack is empty.
+
+\proofhead{Selecting the pieces.}
+In \Cref{lem:gap}, first use the selection rule on the pieces
+that are not thin, then take thin pieces in any order. If we reach
+\(\lambda^2\) with a thin piece, the selected area is at most
+\(\lambda^2+\varepsilon\le\eta_B+\varepsilon\), so the rounded
+strip suffices. If we reach it earlier the original argument
+applies to a bounded list. A whole group of area at most
+\(\lambda^2\) also fits by the rounded strip. When we need height
+\(b/2\), we still obtain it by direct stacking.
+
+The one use of \eqref{eq:strip} outside the gap in \Cref{sec:alone}
+has the required slack as well. The endpoint calculation there gives
+\[
+ u(q+H-2u-u/8)-2R
+       \ \ge\ 2\sqrt6-235/48>2\varepsilon .
+\]
+
+\proofhead{Placing the standing pieces.}
+Each use of \Cref{lem:turn} gave \(E_m\le c^2/2\) at the chosen
+height \(m\). For the two pieces in \Cref{lem:wide} this height
+is \(u+y\). Thus we may apply \Cref{lem:lineturn} each time.
+For the remaining placements we need only a bounded number of cuts
+in the list \(P\).
+For an exact shelf test, a scan gives the width above each shelf
+bottom. Place the standing pieces in groups separated at these
+heights. For the two stacks, group the lower pieces according to
+which of the left edges of the upper pieces they reach past. Within
+a group any order works, since it gives the same total height under
+each upper piece. These cuts take linear time in all, and every
+other step consists of a bounded number of scans or one of the
+two rounded operations. This proves both bounds.
+\end{proof}
+\Needspace{4\baselineskip}
+\pdfbookmark[1]{Use of AI}{use-of-ai}
+\section*{Use of AI}
+ChatGPT assisted in developing the proof and drafted the manuscript.
+It also tested the constructions on finite examples and produced
+the Lean formalization.
+
+\Needspace{8\baselineskip}
+\phantomsection
+\pdfbookmark[1]{References}{references-list}
+\bibliographystyle{informs2014}
+\bibliography{references}
+
+\end{document}

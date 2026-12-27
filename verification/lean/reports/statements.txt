@@ -1,0 +1,225 @@
+def Universal.Request.Original : Prop :=
+∀ (n : ℕ) (w h : Fin n → ℝ),
+  (∀ (i : Fin n), 0 < w i ∧ w i ≤ 1 ∧ 0 < h i ∧ h i ≤ 1) →
+    ∑ i, w i * h i = 1 →
+      ∃ x y θ,
+        (∀ (i : Fin n), θ i = 0 ∨ θ i = Real.pi / 2) ∧
+          have piece := fun i =>
+            (fun p =>
+                (x i + Real.cos (θ i) * p.1 - Real.sin (θ i) * p.2,
+                  y i + Real.sin (θ i) * p.1 + Real.cos (θ i) * p.2)) ''
+              Set.Icc 0 (w i) ×ˢ Set.Icc 0 (h i);
+          (∀ (i : Fin n), piece i ⊆ Set.Icc 0 √2 ×ˢ Set.Icc 0 (2 / √3)) ∧
+            ∀ (i j : Fin n), i ≠ j → Disjoint (interior (piece i)) (interior (piece j))
+def Universal.Request.RigidPacking : {I : Type} → ℝ → ℝ → (I → ℝ) → (I → ℝ) → Prop :=
+fun {I} D d w h =>
+  have R := fun i => Set.Icc 0 (w i) ×ˢ Set.Icc 0 (h i);
+  ∃ f,
+    (∀ (i : I),
+        ∀ p ∈ R i,
+          ∀ q ∈ R i, ((f i p).1 - (f i q).1) ^ 2 + ((f i p).2 - (f i q).2) ^ 2 = (p.1 - q.1) ^ 2 + (p.2 - q.2) ^ 2) ∧
+      (∀ (i : I), f i '' R i ⊆ Set.Icc 0 D ×ˢ Set.Icc 0 d) ∧
+        ∀ (i j : I), i ≠ j → Disjoint (interior (f i '' R i)) (interior (f j '' R j))
+def Universal.Request.AllFinite : ℝ → ℝ → Prop :=
+fun D d =>
+  ∀ (n : ℕ) (w h : Fin n → ℝ),
+    (∀ (i : Fin n), 0 < w i ∧ w i ≤ 1 ∧ 0 < h i ∧ h i ≤ 1) → ∑ i, w i * h i = 1 → Universal.Request.RigidPacking D d w h
+def Universal.Article.rectangle : ℝ → ℝ → Set (ℝ × ℝ) :=
+fun w h => Set.Icc (-(w / 2)) (w / 2) ×ˢ Set.Icc (-(h / 2)) (h / 2)
+def Universal.Article.placed : ℝ → ℝ → ℝ → ℝ → ℝ → Set (ℝ × ℝ) :=
+fun w h x y θ =>
+  (fun p => (x + Real.cos θ * p.1 - Real.sin θ * p.2, y + Real.sin θ * p.1 + Real.cos θ * p.2)) ''
+    Universal.Article.rectangle w h
+def Universal.Article.Fits : {I : Type} → Set ℝ → ℝ → ℝ → (I → ℝ) → (I → ℝ) → Prop :=
+fun {I} A D d w h =>
+  ∃ x y θ,
+    (∀ (i : I), θ i ∈ A) ∧
+      (∀ (i : I), Universal.Article.placed (w i) (h i) (x i) (y i) (θ i) ⊆ Set.Icc 0 D ×ˢ Set.Icc 0 d) ∧
+        Pairwise fun i j =>
+          Disjoint (interior (Universal.Article.placed (w i) (h i) (x i) (y i) (θ i)))
+            (interior (Universal.Article.placed (w j) (h j) (x j) (y j) (θ j)))
+def Universal.Article.UniversalBox : Set ℝ → ℝ → ℝ → Prop :=
+fun A D d =>
+  ∀ (I : Type) [Countable I] (w h : I → ℝ),
+    (∀ (i : I), 0 < w i ∧ w i ≤ 1 ∧ 0 < h i ∧ h i ≤ 1) →
+      (Summable fun i => w i * h i) → ∑' (i : I), w i * h i ≤ 1 → Universal.Article.Fits A D d w h
+def Universal.Article.Test : ℝ → ℝ → ℕ → Prop :=
+fun D d n => Universal.Article.Fits Set.univ D d (fun x => 1 / √↑n) fun x => 1 / √↑n
+def Universal.Article.Realizes : {n : ℕ} → (Fin n → ℝ) → (Fin n → ℝ) → Universal.RAM.Plot → Prop :=
+fun {n} w h l =>
+  ∃ z x y θ,
+    (List.ofFn z).Perm l ∧
+      (∀ (i : Fin n),
+          (z i).label = ↑i ∧
+            θ i ∈ {0, Real.pi / 2} ∧
+              Universal.Article.placed (w i) (h i) (x i) (y i) (θ i) =
+                  Set.Icc (z i).x ((z i).x + (z i).w) ×ˢ Set.Icc (z i).y ((z i).y + (z i).h) ∧
+                Universal.Article.placed (w i) (h i) (x i) (y i) (θ i) ⊆ Set.Icc 0 √2 ×ˢ Set.Icc 0 (2 / √3)) ∧
+        Pairwise fun i j =>
+          Disjoint (interior (Universal.Article.placed (w i) (h i) (x i) (y i) (θ i)))
+            (interior (Universal.Article.placed (w j) (h j) (x j) (y j) (θ j)))
+def Universal.Article.BoundFor : Universal.RAM.Code Universal.Tiles Universal.RAM.Plot →
+  Universal.Alg.Model → (ℕ → ℝ) → (ℕ → ℝ) → Prop :=
+fun p m T S =>
+  ∀ (n : ℕ) (w h : Fin n → ℝ) (v : ∀ (i : Fin n), 0 < w i ∧ w i ≤ 1 ∧ 0 < h i ∧ h i ≤ 1),
+    ∑ i, w i * h i ≤ 1 →
+      have input := List.ofFn fun i => { w := w i, h := h i, wp := ⋯, hp := ⋯, label := ↑i };
+      ∃ y t s,
+        Universal.RAM.Executes (Universal.RAM.cfg m n) p input y t s ∧
+          Universal.Article.Realizes w h y ∧ ↑t ≤ T n ∧ ↑s ≤ S n
+def Universal.RAM.Executes : Universal.RAM.Config →
+  Universal.RAM.Code Universal.Tiles Universal.RAM.Plot → Universal.Tiles → Universal.RAM.Plot → ℕ → ℕ → Prop :=
+fun g p l y time space =>
+  ∃ t k a b,
+    Universal.RAM.Prepare g t k ∧
+      Universal.RAM.Steps g t p l y a b ∧ time = List.length l + 1 + k + a + b ∧ space = List.length l + 1 + k + a
+Universal.Paper.original : Universal.Request.Original
+Universal.Request.rigid_iff {I : Type} {w h : I → ℝ} {D d : ℝ} (v : ∀ (i : I), 0 < w i ∧ 0 < h i) :
+  Universal.Request.RigidPacking D d w h ↔ Universal.Article.Fits Set.univ D d w h
+Universal.Paper.rigid_minimum :
+  IsLeast {a | ∃ D d, Universal.Request.AllFinite D d ∧ D * d = a} √(8 / 3) ∧
+    ∀ (D d : ℝ), Universal.Request.AllFinite D d → D * d = √(8 / 3) → D = √2 ∧ d = 2 / √3 ∨ d = √2 ∧ D = 2 / √3
+Universal.Paper.theorem1 :
+  Universal.Article.UniversalBox {0, Real.pi / 2} (√2) (2 / √3) ∧
+    ∀ (D d : ℝ),
+      Universal.Article.UniversalBox Set.univ D d →
+        √(8 / 3) ≤ D * d ∧ (D * d = √(8 / 3) ↔ D = √2 ∧ d = 2 / √3 ∨ d = √2 ∧ D = 2 / √3)
+Universal.Paper.theorem2 (D d : ℝ) (pos : 0 < d) (ord : d ≤ D) (area : D * d < √3) :
+  (Universal.Article.Test D d 1 ∧ Universal.Article.Test D d 2 ∧ Universal.Article.Test D d 3 ↔ √2 ≤ D ∧ 2 / √3 ≤ d) ∧
+    (√2 ≤ D ∧ 2 / √3 ≤ d ↔ Universal.Article.UniversalBox {0, Real.pi / 2} D d) ∧
+      (Universal.Article.UniversalBox {0, Real.pi / 2} D d ↔ Universal.Article.UniversalBox Set.univ D d)
+Universal.Paper.proposition1 {D d : ℝ} (ord : d ≤ D)
+  (t : Universal.Article.Test D d 1 ∧ Universal.Article.Test D d 2 ∧ Universal.Article.Test D d 3) :
+  √2 ≤ D ∧ (d < 2 / √3 → √3 ≤ D * d)
+Universal.Paper.proposition2 :
+  ∃ p T L,
+    (T =O[Filter.atTop] fun n => ↑n * Real.log (Real.log ↑n)) ∧
+      (L =O[Filter.atTop] fun n => ↑n) ∧
+        Universal.Article.BoundFor p Universal.Alg.Model.arithmetic T L ∧
+          Universal.Article.BoundFor p Universal.Alg.Model.floor L L
+Universal.Paper.minimum_areas :
+  IsLeast {a | ∃ D d, Universal.Article.UniversalBox Set.univ D d ∧ D * d = a} √(8 / 3) ∧
+    IsLeast {a | ∃ D d, Universal.Article.UniversalBox {0, Real.pi / 2} D d ∧ D * d = a} √(8 / 3) ∧
+      IsLeast {a | ∃ D d, Universal.SquareUniversal D d ∧ a = D * d} √(8 / 3)
+Universal.Paper.finite_area_one :
+  IsLeast
+    {a |
+      ∃ D d,
+        D * d = a ∧
+          ∀ (n : ℕ) (w h : Fin n → ℝ),
+            (∀ (i : Fin n), 0 < w i ∧ w i ≤ 1 ∧ 0 < h i ∧ h i ≤ 1) →
+              ∑ i, w i * h i = 1 → Universal.Article.Fits Set.univ D d w h}
+    √(8 / 3)
+Universal.Paper.sharp_cutoff :
+  Universal.Article.Test (√3) 1 1 ∧
+    Universal.Article.Test (√3) 1 2 ∧ Universal.Article.Test (√3) 1 3 ∧ √3 * 1 = √3 ∧ 1 < 2 / √3
+Universal.Paper.tilted_triple {D d s : ℝ} (pos : 0 < s) (h : s ≤ d) (k : d < 2 * s) :
+  (Universal.Article.Fits Set.univ D d (fun x => s) fun x => s) ↔ min (3 * s) ((4 + 2 * √2) * s - 2 * d) ≤ D
+Universal.Article.by_program : Universal.Article.UniversalBox {0, Real.pi / 2} (√2) (2 / √3)
+Universal.Article.diagonal {I : Type} {w h : I → ℝ} [Countable I] (s : ℕ → Finset I)
+  (cover : ∀ (i : I), ∀ᶠ (n : ℕ) in Filter.atTop, i ∈ s n) (x : ℕ → I → Universal.Coord)
+  (hx : ∀ (n : ℕ), x n ∈ Universal.configs w h (s n)) :
+  ∃ z φ,
+    StrictMono φ ∧
+      (∀ (i : I), Filter.Tendsto (fun n => x (φ n) i) Filter.atTop (nhds (z i))) ∧
+        (∀ (i : I), Universal.Oriented (w i) (h i) (z i) ∧ Universal.Inside Universal.W Universal.H (z i)) ∧
+          ∀ (i j : I), i ≠ j → Universal.Separate (z i) (z j)
+Universal.Article.finite_necessary {D d : ℝ}
+  (g :
+    ∀ (n : ℕ) (w h : Fin n → ℝ),
+      (∀ (i : Fin n), 0 < w i ∧ w i ≤ 1 ∧ 0 < h i ∧ h i ≤ 1) →
+        ∑ i, w i * h i = 1 → Universal.Article.Fits Set.univ D d w h) :
+  √(8 / 3) ≤ D * d ∧ (D * d = √(8 / 3) → D = √2 ∧ d = 2 / √3 ∨ d = √2 ∧ D = 2 / √3)
+Universal.Article.construction :
+  ∃ p K,
+    ∀ (m : Universal.Alg.Model) (n : ℕ) (w h : Fin n → ℝ)
+      (sizes : ∀ (i : Fin n), 0 < w i ∧ w i ≤ 1 ∧ 0 < h i ∧ h i ≤ 1),
+      ∑ i, w i * h i ≤ 1 →
+        have input := List.ofFn fun i => { w := w i, h := h i, wp := ⋯, hp := ⋯, label := ↑i };
+        ∃ y time space,
+          Universal.RAM.Executes (Universal.RAM.cfg m n) p input y time space ∧
+            Universal.Article.Realizes w h y ∧
+              (time ≤
+                  K * (n + 1) *
+                    match m with
+                    | Universal.Alg.Model.arithmetic => 1 + Nat.log 2 (Nat.log 2 n + 1)
+                    | Universal.Alg.Model.floor => 1) ∧
+                space ≤ K * (n + 1)
+Universal.Article.right_angles_iff {I : Type} {w h : I → ℝ} {D d : ℝ} (v : ∀ (i : I), 0 < w i ∧ 0 < h i) :
+  Universal.Article.Fits {0, Real.pi / 2} D d w h ↔ Universal.Orthogonal D d w h
+Universal.Article.mixed_obstruction :
+  have b := 3 / 2;
+  have u := 21 / 8;
+  0 < √2 ∧
+    √2 ≤ b ∧
+      b + 1 ≤ u ∧
+        u ≤ 6 * b ∧
+          (∀ (i : Bool),
+              0 < Universal.Article.mixedShort i ∧
+                Universal.Article.mixedShort i ≤ Universal.Article.mixedLong i ∧
+                  Universal.Article.mixedShort i ≤ b ∧
+                    Universal.Article.mixedLong i ≤ u ∧
+                      Universal.Article.mixedShort i * Universal.Article.mixedLong i < 1) ∧
+            b < Universal.Article.mixedLong false ∧
+              Universal.Article.mixedLong true ≤ b ∧
+                1 <
+                    Universal.Article.mixedShort false * Universal.Article.mixedLong false +
+                      Universal.Article.mixedShort true * Universal.Article.mixedLong true ∧
+                  ¬Universal.Article.Fits {0, Real.pi / 2} u b Universal.Article.mixedShort Universal.Article.mixedLong
+Universal.orthogonal_packing.{v} {ι : Type v} {w h : ι → ℝ} (a : Universal.Admissible w h) :
+  Universal.Orthogonal Universal.W Universal.H w h
+Universal.finite_packing (pieces : List Universal.Tile) (sides : ∀ t ∈ pieces, t.valid)
+  (budget : Universal.area pieces ≤ 1) : Universal.Fits pieces Universal.W Universal.H
+Universal.RAM.program :
+  ∃ p K,
+    ∀ (m : Universal.Alg.Model) (n : ℕ) (w h : Fin n → ℝ) (a : Universal.Alg.Input w h),
+      ∃ t s,
+        Universal.RAM.Executes (Universal.RAM.cfg m n) p (List.ofFn (Universal.Alg.record a))
+            (Universal.Alg.construct m w h a).positions t s ∧
+          Universal.Alg.Correct w h (Universal.Alg.construct m w h a).positions ∧
+            t ≤ K * (n + 1) * Universal.Alg.rate m n ∧ s ≤ K * (n + 1)
+Universal.RAM.Executes.unique {g : Universal.RAM.Config} {p : Universal.RAM.Code Universal.Tiles Universal.RAM.Plot}
+  {l : Universal.Tiles} {y z : Universal.RAM.Plot} {i j u v : ℕ} (a : Universal.RAM.Executes g p l y i j)
+  (d : Universal.RAM.Executes g p l z u v) : y = z ∧ i = u ∧ j = v
+Universal.RAM.Steps.costed_eq {A B : Type} {g : Universal.RAM.Config} {p : Universal.RAM.Code A B} {x : A} {y : B}
+  {i j : ℕ} (h : Universal.RAM.Steps g (Universal.RAM.tables g) p x y i j) (k : ℕ) :
+  i < k → Universal.RAM.costed g k p x = some (y, i, j)
+Universal.Alg.construct {n : ℕ} (M : Universal.Alg.Model) (w h : Fin n → ℝ) (a : Universal.Alg.Input w h) :
+  Universal.Alg.Output M w h
+'Universal.Paper.original' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Paper.rigid_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Request.rigid_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Paper.theorem1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Paper.theorem2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Paper.proposition1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Paper.proposition2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Paper.minimum_areas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Paper.finite_area_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Paper.sharp_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Paper.tilted_triple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Article.by_program' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Article.diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Article.finite_necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Article.construction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Article.right_angles_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Article.mixed_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.orthogonal_packing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.finite_packing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.RAM.program' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.RAM.Executes.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.RAM.Steps.costed_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Alg.construct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Lemmas.lemma1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Lemmas.lemma2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Lemmas.lemma3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Lemmas.lemma4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Lemmas.lemma5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Lemmas.lemma6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Lemmas.lemma7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Lemmas.lemma8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Lemmas.lemma9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Lemmas.lemma10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Lemmas.lemma11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Lemmas.lemma12' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Lemmas.lemma13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Universal.Lemmas.lemma14' depends on axioms: [propext, Classical.choice, Quot.sound]
