@@ -2,7 +2,7 @@
 
 **Jerry Anunrojwong** · Yale School of Management
 
-[Paper (PDF)](universal-rectangle-packing.pdf) · [LaTeX source](universal-rectangle-packing.tex) · [Lean verification](verification/lean/README.md) · [Guide to the proofs](verification/lean/MANUSCRIPT.md)
+[Paper on SSRN](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7878318) · [Paper (PDF)](universal-rectangle-packing.pdf) · [LaTeX source](universal-rectangle-packing.tex) · [Lean verification](verification/lean/README.md) · [Guide to the proofs](verification/lean/MANUSCRIPT.md)
 
 The pieces are rectangles with positive side lengths at most one and
 total area at most one. We may rotate each piece independently. Pieces
